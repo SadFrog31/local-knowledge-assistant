@@ -71,12 +71,18 @@ def index(root, db):
         conn.execute("DELETE FROM corpus")
         conn.execute("INSERT INTO corpus VALUES(?,?,?)", (str(root), commit, dirty))
         previous = dict(conn.execute("SELECT path,digest FROM files"))
+        # Legacy indexes used different parsing rules even for identical bytes.
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version > 1:
+            raise ValueError("Index requires a newer version of lka")
+        if version == 0:
+            conn.execute("PRAGMA user_version=1")
         changed = unchanged = 0
         for path, raw in sources(root):
             digest = hashlib.sha256(raw).hexdigest()
             committed = matches_commit(root, path, raw, commit)
             old_digest = previous.pop(path, None)
-            if old_digest == digest:
+            if version == 1 and old_digest == digest:
                 unchanged += 1
                 conn.execute(
                     "UPDATE files SET committed=? WHERE path=? AND committed IS NOT ?",

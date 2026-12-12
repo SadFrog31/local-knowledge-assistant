@@ -20,7 +20,7 @@ def markdown(lines):
 
 
 def passages(path, raw):
-    text = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
     # Match Python's physical line numbering even with form feeds.
     lines = re.findall(r"[^\n]*\n|[^\n]+$", text)
     starts = {1, len(lines) + 1}
@@ -32,13 +32,21 @@ def passages(path, raw):
         except SyntaxError:
             print(f"{path!r}: syntax error, indexing whole file", file=sys.stderr)
         else:
+            previous_end = 0
             for node in tree.body:
                 if isinstance(
                     node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
                 ):
-                    starts.add(
-                        min([node.lineno] + [d.lineno for d in node.decorator_list])
-                    )
+                    start = node.lineno
+                    if node.decorator_list:
+                        # AST locations point at expressions, possibly below the @.
+                        start = next(
+                            i
+                            for i in range(previous_end + 1, start)
+                            if lines[i - 1].startswith("@")
+                        )
+                    starts.add(start)
+                previous_end = node.end_lineno
     bounds = sorted(starts)
     for start, stop in itertools.pairwise(bounds):
         body = "".join(lines[start - 1 : stop - 1])

@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 from .index import index
-from .retrieval import search
+from .retrieval import retrieval_result
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
         result = (
             index(args.root, args.db)
             if args.command == "index"
-            else search(args.db, args.query)
+            else retrieval_result(args.db, args.query)
         )
     except (OSError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:
         parser.error(str(error))

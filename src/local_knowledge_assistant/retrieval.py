@@ -1,6 +1,22 @@
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
+
+LIMIT = 10
+
+
+def retrieval_result(db, query):
+    return {
+        "query_id": str(uuid4()),
+        "config": {
+            "engine": "fts5",
+            "ranking": "bm25",
+            "operator": "AND",
+            "limit": LIMIT,
+        },
+        "hits": search(db, query),
+    }
 
 
 def search(db, query):
@@ -13,8 +29,8 @@ def search(db, query):
         rows = conn.execute(
             """SELECT id,path,start,end,body,digest,revision,dirty,committed,
             bm25(passages) AS score FROM passages JOIN files USING(path) CROSS JOIN corpus
-            WHERE passages MATCH ? ORDER BY score,path,start,id LIMIT 10""",
-            (expression,),
+            WHERE passages MATCH ? ORDER BY score,path,start,id LIMIT ?""",
+            (expression, LIMIT),
         )
         return [
             dict(row, source_type=Path(row["path"]).suffix.lower()[1:]) for row in rows

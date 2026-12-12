@@ -17,9 +17,9 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-The synthetic demo indexed four files into eight passages. The intentional syntax error in `broken.py` produces a warning on first indexing. The search returned `guide/cache.md` lines 3–5. Repeating the index command left all four files unchanged. Seven tests and both Ruff checks passed.
+The synthetic demo indexed four files into eight passages. The intentional syntax error in `broken.py` produces a warning on first indexing. The search returned `guide/cache.md` lines 3–5. Repeating the index command left all four files unchanged. Ten tests and both Ruff checks passed.
 
-The default database is `indexes/lka.sqlite`. Use a separate database per corpus with `uv run lka --db indexes/other.sqlite index PATH` and the same `--db` before `search`. Rerun indexing after edits. Search prints up to ten JSON results with passage text, relative path, inclusive lines, IDs, file hashes, Git metadata and BM25 scores.
+The default database is `indexes/lka.sqlite`. Use a separate database per corpus with `uv run lka --db indexes/other.sqlite index PATH` and the same `--db` before `search`. Rerun indexing after edits. Search prints a JSON object containing a per-request `query_id`, retrieval `config` and up to ten ranked `hits` with passage text, relative path, inclusive lines, IDs, file hashes, Git metadata and BM25 scores.
 
 ## Current architecture
 

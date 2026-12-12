@@ -184,3 +184,47 @@ def test_symlink_in_root_path(corpus, tmp_path):
     with pytest.raises(ValueError):
         index(alias / "guide", db)
     assert not db.exists()
+
+
+def test_bom_and_multiline_decorator(corpus, capsys):
+    root, db = corpus
+    (root / "decorated.py").write_text(
+        "prefix = 1\n@(\n    wrap\n)\ndef decorated(): pass\n", encoding="utf-8-sig"
+    )
+    (root / "intro.md").write_text("# First\n## Second\n", encoding="utf-8-sig")
+    index(root, db)
+    assert "decorated.py" not in capsys.readouterr().err
+    hit = search(db, "decorated")[0]
+    assert (hit["start"], hit["end"]) == (2, 5)
+    assert hit["body"].startswith("@(")
+    assert search(db, "first")[0]["body"] == "# First\n"
+
+
+def test_legacy_index_refresh(corpus):
+    root, db = corpus
+    index(root, db)
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("PRAGMA user_version=0")
+        conn.execute("UPDATE passages SET body='obsolete' WHERE path='notes.md'")
+    index(root, db)
+    assert search(db, "snapshots")
+    assert not search(db, "obsolete")
+    assert index(root, db)["unchanged"] == 4
+
+
+def test_cli_result(corpus):
+    import json
+
+    root, db = corpus
+    cmd = ["lka", "--db", str(db)]
+    subprocess.run([*cmd, "index", str(root)], check=True)
+    for term in ["snapshots", "absent"]:
+        result = json.loads(subprocess.check_output([*cmd, "search", term]))
+        assert result["query_id"]
+        assert result["config"] == {
+            "engine": "fts5",
+            "ranking": "bm25",
+            "operator": "AND",
+            "limit": 10,
+        }
+        assert len(result["hits"]) == int(term == "snapshots")
