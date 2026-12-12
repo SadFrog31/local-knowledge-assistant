@@ -1,9 +1,9 @@
 # Session handoff
 
-M1 reviewed against docs/project.md. The CLI indexes local Markdown and Python with SQLite FTS5. Review fixes cover UTF-8 byte order marks, multiline decorators and a JSON search object with query_id, config and hits. Reindex older databases once to refresh passage boundaries. See docs/development.md for limitations.
+M2 complete and reviewed. The CLI uses Windows curl through WSL interop to reach Windows Ollama on loopback. No network changes. Direct WSL HTTP remains unverified since M0 failures.
 
-Verified on Ubuntu WSL2 with Python 3.12.3 and SQLite 3.45.1. `uv run lka index tests/fixtures` refreshed four files into eight passages. Repeat indexing changed none. `uv run lka search "cache invalidation"` returned guide/cache.md lines 3–5. `uv run pytest -q` passed 10 tests. `uv run ruff check .` and `uv run ruff format --check .` passed.
+Verified `uv run lka index tests/fixtures`, `uv run lka search "cache invalidation"` and `uv run lka ask "How does cache invalidation work?"`. Local qwen3.5:9b Q4_K_M selected “Discard expired entries before reading.” from guide/cache.md line 4. One loaded-model call took 32.1 seconds after an earlier standalone probe timed out at 90 seconds. No benchmark. Missing evidence returned not found without inference.
 
-M2 awaits approval. M0 verified RTX 3060 with 12,288 MiB VRAM and Windows Ollama 0.40.22 listing qwen-concise:latest and qwen3.5:9b. Windows loopback worked, direct WSL HTTP failed. No network changes or model calls.
+`uv run pytest -q` passed 30 tests. `uv run ruff check .` and `uv run ruff format --check .` passed. See docs/development.md for limits. Answers quote one validated indexed span. Relevance and truth remain unevaluated.
 
-Next, after approval, start a fresh session using docs/prompts.md Resume and the approved criteria. First verify local access through Windows interop while keeping Ollama on loopback.
+Next, use a fresh session for M3 planning. Read AGENTS.md, this handoff and docs/project.md. Use the Resume prompt in docs/prompts.md once approved. Propose a frozen evaluation split, retrieval metrics and thresholds before implementation or held-out evaluation. M3 awaits approval.

@@ -38,6 +38,25 @@ Tests copy fixtures to temporary directories. They check exact source slices, de
 - Search opens the database read-only. Whitespace-separated terms are quoted and joined with AND using FTS5 tokenization. Lower BM25 scores rank first, with ties ordered by path, start and ID. Results are limited to ten. The CLI returns an object with a random UUID per request (`query_id`), retrieval settings (`config`) and ranked passages (`hits`). Consumers of the original bare array should read `hits`, which is empty for no matches.
 - Files are read into memory. Git blob lookups run per file. There is no full Markdown parser, secret scanner, filesystem watcher or retrieval benchmark.
 
-## Local inference remains pending
+## M2 local answering
 
-M0 verified an RTX 3060 with 12,288 MiB VRAM and Windows Ollama 0.40.22 listing `qwen-concise:latest` and `qwen3.5:9b`. Windows loopback responded on port 11434. WSL localhost failed and the Windows gateway timed out. No networking changes or inference calls were made for M1.
+Verified on WSL2 with Windows Ollama 0.40.22 and an RTX 3060 with 12,288 MiB VRAM. Windows curl reached the existing loopback listener through WSL interop. Direct WSL HTTP failed in M0. No listener or firewall change is needed for this approach.
+
+```bash
+curl.exe -q --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags
+uv run lka index tests/fixtures
+uv run lka ask "How does cache invalidation work?"
+echo 'unicorns' | uv run lka ask -
+```
+
+The tags endpoint reported Q4_K_M for both qwen3.5:9b and qwen-concise:latest. The adapter fixes the endpoint and model in `ollama.py`. It checks for the installed qwen3.5:9b GGUF tag, rejects remote metadata and never requests a pull. It invokes `/mnt/c/Windows/System32/curl.exe` without a shell, disables curl configuration and proxies, and sends JSON through stdin. Timeouts are 5 seconds for discovery and 120 seconds for chat. A sandbox blocking interop can cause request_failed.
+
+An initial standalone generation probe timed out after 90 seconds. With the model loaded, the live CLI returned “Discard expired entries before reading.” from guide/cache.md line 4. One call took 32,094.44 ms including discovery and validation, with 107 prompt tokens and 20 output tokens reported by Ollama. The local provider charge was USD 0. Compute still consumes power. This single observation is not a benchmark. The unicorns query returned not found without a model call.
+
+### Answer contract and limits
+
+- Questions accept up to 512 UTF-8 bytes. Use `ask -` with stdin for sensitive input to avoid shell history and process arguments.
+- Ask removes common English question words before FTS5 AND retrieval. Search retains its original behavior. Up to three results contribute consecutive complete lines within a shared 4,000-byte budget including a per-line allowance. Long lines or later evidence may be omitted.
+- The model selects one contiguous range or abstains. The application rejects invented source labels, malformed selections and ranges outside supplied lines. It reconstructs the excerpt and citation from indexed data. Treat excerpts as untrusted text. An irrelevant or malicious line may still be selected.
+- JSON includes answer, citations, abstained and model metadata. No evidence yields not found and null model. Provider or validation errors yield a null answer and exit 1. Metadata includes tag, elapsed milliseconds, token counts when available, provider charge and error code. The CLI writes no trace files. Protect output and the plaintext index.
+- The full offline suite passed 30 tests plus both Ruff checks using the commands above. Mocked cases cover malformed responses, timeout, unavailable models, abstention, injection and invalid citations. The live smoke test is separate.
