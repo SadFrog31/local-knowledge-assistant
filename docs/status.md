@@ -1,10 +1,11 @@
 # Session handoff
 
-- Current milestone: M0 — environment inspection and implementation planning; not approved yet.
-- Completed: public repository created; README, specification, Codex workflow, and supporting documentation added.
-- Application state: no application code, dependency setup, fixtures, tests, or benchmarks.
-- Verification: documentation links and consistency reviewed; no application checks exist yet.
-- Environment: Windows + Ubuntu WSL, Windows-hosted Ollama; i5-10400F, 32 GB DDR4, RTX 3060. Model tag, VRAM, and connectivity remain unverified.
-- Blockers: this chat's execution environment cannot access the user's WSL. Run local environment checks in the user's WSL/Codex workspace.
-- Next action: clone into the Ubuntu filesystem, open that repository in Codex, and use the Kickoff prompt in docs/prompts.md.
-- Key files: AGENTS.md, docs/project.md, docs/development.md, docs/evaluation.md.
+M1 complete. The Python CLI indexes local Markdown and Python and searches SQLite FTS5. See README.md and docs/development.md for commands and revision rules.
+
+Verified on Ubuntu WSL2 with Python 3.12.3, SQLite 3.45.1 and uv 0.11.29. `uv sync --locked` succeeded. `uv run lka index tests/fixtures` indexed four files into eight passages. Repeating it changed none. `uv run lka search "cache invalidation"` returned guide/cache.md lines 3–5. Seven pytest tests and both Ruff checks passed, including temporary-copy tests for incremental updates and rollback.
+
+M1 skips symlinks and uses explicit exclusions independent of Git. Review corpus contents because filename filters cannot detect all secrets. Heading-free Markdown and malformed Python remain searchable. No benchmarks or generation yet.
+
+M0 verified RTX 3060 with 12,288 MiB VRAM and Windows Ollama 0.40.22 with `qwen-concise:latest` and `qwen3.5:9b`. Windows loopback worked, WSL localhost failed and the gateway timed out. Networking unchanged.
+
+Next, propose M2 for approval and resolve local Ollama connectivity before inference.

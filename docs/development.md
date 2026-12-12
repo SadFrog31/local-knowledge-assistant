@@ -1,49 +1,43 @@
 # Development environment
 
-## Reported hardware and runtime
-- Windows host with Ubuntu in WSL.
-- Intel Core i5-10400F.
-- 32 GB DDR4 RAM.
-- NVIDIA RTX 3060; VRAM capacity has not been verified.
-- Ollama installed on Windows; the reported model name is ambiguous and must be checked with ollama list.
+## Verified setup
 
-## Get the repository
-
-Run inside Ubuntu in WSL:
+Ubuntu 24.04.4 on WSL2, Python 3.12.3, SQLite 3.45.1 with FTS5, Git 2.43.0 and uv 0.11.29. The package uses the Python standard library at runtime and POSIX directory descriptors for discovery. Run from the repository root with uv installed.
 
 ```bash
-mkdir -p ~/projects
-cd ~/projects
-gh repo clone SadFrog31/local-knowledge-assistant
-cd local-knowledge-assistant
+uv sync --locked
+uv run lka index tests/fixtures
+uv run lka search "cache invalidation"
+uv run lka index tests/fixtures
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
 ```
 
-Keep the working copy in Ubuntu's filesystem. Open this folder as the Codex working directory.
+The lockfile pins pytest 9.2.0 and Ruff 0.17.7. In a sandbox with a read-only home cache, we used `export UV_CACHE_DIR=.cache/uv` for verification. Run `uv run ruff format .` to apply formatting. Ruff excludes the synthetic corpus because it includes deliberately invalid Python.
 
-## Environment inspection for M0
-Run these commands where the corresponding software is installed. Record versions and failures; do not assume these checks pass.
+## M1 verification
 
-Ubuntu / WSL:
+| Check | Observed |
+| --- | --- |
+| First index | 4 changed, 0 unchanged, 0 removed, 8 passages |
+| Search | One match in guide/cache.md, lines 3–5 |
+| Repeat | 0 changed, 4 unchanged, 0 removed, 8 passages |
+| pytest | 7 passed |
+| Ruff lint and format | Both passed |
 
-```bash
-python3 --version
-git --version
-gh auth status
-nvidia-smi
-```
+Tests copy fixtures to temporary directories. They check exact source slices, deterministic rebuilds, ranking ties, exclusions, Git provenance, modification, deletion and rename. A SQLite trigger aborts deletion after an earlier replacement. The test verifies the previous passages and search results, then retries successfully.
 
-Windows PowerShell:
+## Index and search behavior
 
-```powershell
-ollama --version
-ollama list
-nvidia-smi
-```
+- Each database belongs to one resolved directory. The default is `indexes/lka.sqlite` relative to the working directory. Supply `--db PATH` before either subcommand to override it. Keep databases outside the input tree and version control.
+- Discovery visits sorted filenames before sorted child directories, depth first. Symlinks in the root path are rejected. Child links and special files are skipped. Only regular UTF-8 .md and .py files qualify. Hidden names, common generated directories, secret-like names, invalid UTF-8 and most ASCII control characters trigger exclusions in `discovery.py`. Git ignore rules do not govern indexing. Review inputs because ordinary filenames can still contain secrets.
+- Markdown splits at ATX headings outside simple fenced blocks. Preambles and heading-free documents are retained. Python splits at top-level classes and functions including decorators. AST syntax errors produce a warning on changed files and a whole-file fallback. Blank chunks are omitted. Newlines normalize to LF. Lines are one-based and inclusive.
+- SHA-256 covers raw file bytes. Passage IDs hash the UTF-8 Python default JSON array of relative POSIX path, file digest, start and end. Edits invalidate all IDs for that file. Renames count as removal and addition. Each scan rehashes inputs and replaces changed passages in one SQLite transaction. Avoid concurrent corpus edits during a scan.
+- Git metadata captures HEAD and repository-wide dirty state at scan start. A separate committed flag compares each file's bytes to its HEAD blob, including when a file is ignored or untracked. Only a matching blob supports citing the commit for that file. Unavailable Git or HEAD yields null revision fields. Use trusted Git configuration.
+- Search opens the database read-only. Whitespace-separated terms are quoted and joined with AND using FTS5 tokenization. Lower BM25 scores rank first, with ties ordered by path, start and ID. Results are limited to ten. No matches return an empty array.
+- Files are read into memory. Git blob lookups run per file. There is no full Markdown parser, secret scanner, filesystem watcher or retrieval benchmark.
 
-Verify WSL-to-Windows Ollama connectivity using the actual local network configuration. Do not expose Ollama publicly or disable network protections to make it work.
+## Local inference remains pending
 
-## Application commands
-Not available yet. The implementation milestone must add and verify dependency installation, CLI execution, formatting/linting, and tests before documenting them here.
-
-## Configuration and data
-Use an explicit local model tag and endpoint. Local inputs, generated databases, model caches, and private traces must stay outside version control. Provide synthetic or public fixtures separately when implementation starts.
+M0 verified an RTX 3060 with 12,288 MiB VRAM and Windows Ollama 0.40.22 listing `qwen-concise:latest` and `qwen3.5:9b`. Windows loopback responded on port 11434. WSL localhost failed and the Windows gateway timed out. No networking changes or inference calls were made for M1.
