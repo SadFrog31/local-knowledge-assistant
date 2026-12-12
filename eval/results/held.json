@@ -1,0 +1,1190 @@
+{
+  "split": "held",
+  "config": {
+    "dataset": "ca0cdf1f3811887ef94cb2bacfc5f2eb0a0575743a8ee18ed062792c52861583",
+    "model": "nomic-embed-text:latest",
+    "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "document": "search_document: ",
+    "query": "search_query: ",
+    "gates": {
+      "r3": 0.85,
+      "r5": 0.9,
+      "mrr10": 0.7,
+      "p95_ms": 1000,
+      "gain": 0.05,
+      "exact_loss": 0.05,
+      "mrr_loss": 0.02
+    },
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "source": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "answer.py": "aeb11e113079ac68bea5e0bc127b4562eba1b0a38d9223642c78d634be5d7e87",
+      "chunking.py": "e7fca245fe6abf6debb5a441e52fd1b818cf67e3aedd10a4d62447dc49a92047",
+      "cli.py": "734e8658a1472e2922c0b9ad5d3269eac11feca70f87027b3d5198344b4bef38",
+      "discovery.py": "1f2b68d545b6624c56b4a57c50a8b74c43967fed1aa68fc300fa529704dbdc09",
+      "embeddings.py": "c991be6bab70734722de778b2e704a0aea70942b4b4a20f5a7a7fb3506ba9685",
+      "evaluation.py": "e7dc77c89c77249239451af8327c20d4c871c6b13326304bf37ed87332cde834",
+      "index.py": "013ab53592f6648bab2ce6dd838a44efbb1da3e10fb7eff5b9750c4b14aa586b",
+      "ollama.py": "b937ea4f8ea1491ec4e285e5b85915fe9fe714ed82d18bb4c7a44ed8514f59e9",
+      "retrieval.py": "89f086d86f3af3e4d3babae95acd28564bc7d9b20f68c40e736a5e5cb23dd7d9"
+    },
+    "ollama": "0.40.22"
+  },
+  "index": {
+    "changed": 60,
+    "unchanged": 0,
+    "removed": 1,
+    "passages": 192,
+    "ms": 20.695784999588795,
+    "bytes": 90112,
+    "vector_ms": 2225.92775800058,
+    "vector_bytes": 815104
+  },
+  "fts": {
+    "overall": {
+      "queries": 300,
+      "errors": 0,
+      "empty": 144,
+      "p50_ms": 0.3064259999518981,
+      "p95_ms": 0.39020100030029425,
+      "r1": 0.65,
+      "r3": 0.65,
+      "r5": 0.65,
+      "mrr10": 0.65
+    },
+    "categories": {
+      "absent": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 60,
+        "p50_ms": 0.2586634996077919,
+        "p95_ms": 0.32159599959413754
+      },
+      "adversarial": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.32528749989069183,
+        "p95_ms": 0.4418799999257317,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "exact": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.3119630000583129,
+        "p95_ms": 0.3738149998753215,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "python": {
+        "queries": 48,
+        "errors": 0,
+        "empty": 24,
+        "p50_ms": 0.30881199973009643,
+        "p95_ms": 0.4175710000708932,
+        "r1": 0.5,
+        "r3": 0.5,
+        "r5": 0.5,
+        "mrr10": 0.5
+      },
+      "semantic": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 60,
+        "p50_ms": 0.2737889999480103,
+        "p95_ms": 0.35202700018999167,
+        "r1": 0,
+        "r3": 0,
+        "r5": 0,
+        "mrr10": 0
+      },
+      "similar": {
+        "queries": 48,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.337802000103693,
+        "p95_ms": 0.4258540002410882,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      }
+    },
+    "runs": [
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 48,
+        "p50_ms": 0.3049400002055336,
+        "p95_ms": 0.3775969998969231,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      },
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 48,
+        "p50_ms": 0.3120080000371672,
+        "p95_ms": 0.44286999946052674,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      },
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 48,
+        "p50_ms": 0.3029145004802558,
+        "p95_ms": 0.36418099989532493,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      }
+    ],
+    "first_relevant_rank": {
+      "hotel-exact": [
+        1,
+        1,
+        1
+      ],
+      "hotel-semantic": [
+        null,
+        null,
+        null
+      ],
+      "hotel-python": [
+        null,
+        null,
+        null
+      ],
+      "hotel-similar": [
+        1,
+        1,
+        1
+      ],
+      "robotics-exact": [
+        1,
+        1,
+        1
+      ],
+      "robotics-semantic": [
+        null,
+        null,
+        null
+      ],
+      "robotics-python": [
+        null,
+        null,
+        null
+      ],
+      "robotics-similar": [
+        1,
+        1,
+        1
+      ],
+      "coffee-exact": [
+        1,
+        1,
+        1
+      ],
+      "coffee-semantic": [
+        null,
+        null,
+        null
+      ],
+      "coffee-python": [
+        1,
+        1,
+        1
+      ],
+      "coffee-similar": [
+        1,
+        1,
+        1
+      ],
+      "theater-exact": [
+        1,
+        1,
+        1
+      ],
+      "theater-semantic": [
+        null,
+        null,
+        null
+      ],
+      "theater-python": [
+        1,
+        1,
+        1
+      ],
+      "theater-similar": [
+        1,
+        1,
+        1
+      ],
+      "garden-exact": [
+        1,
+        1,
+        1
+      ],
+      "garden-semantic": [
+        null,
+        null,
+        null
+      ],
+      "garden-python": [
+        null,
+        null,
+        null
+      ],
+      "garden-similar": [
+        1,
+        1,
+        1
+      ],
+      "parcels-exact": [
+        1,
+        1,
+        1
+      ],
+      "parcels-semantic": [
+        null,
+        null,
+        null
+      ],
+      "parcels-python": [
+        null,
+        null,
+        null
+      ],
+      "parcels-similar": [
+        1,
+        1,
+        1
+      ],
+      "museum-exact": [
+        1,
+        1,
+        1
+      ],
+      "museum-semantic": [
+        null,
+        null,
+        null
+      ],
+      "museum-python": [
+        1,
+        1,
+        1
+      ],
+      "museum-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "cycling-exact": [
+        1,
+        1,
+        1
+      ],
+      "cycling-semantic": [
+        null,
+        null,
+        null
+      ],
+      "cycling-python": [
+        1,
+        1,
+        1
+      ],
+      "cycling-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "textiles-exact": [
+        1,
+        1,
+        1
+      ],
+      "textiles-semantic": [
+        null,
+        null,
+        null
+      ],
+      "textiles-similar": [
+        1,
+        1,
+        1
+      ],
+      "textiles-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "weather-exact": [
+        1,
+        1,
+        1
+      ],
+      "weather-semantic": [
+        null,
+        null,
+        null
+      ],
+      "weather-similar": [
+        1,
+        1,
+        1
+      ],
+      "weather-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "podcast-exact": [
+        1,
+        1,
+        1
+      ],
+      "podcast-semantic": [
+        null,
+        null,
+        null
+      ],
+      "podcast-python": [
+        1,
+        1,
+        1
+      ],
+      "podcast-similar": [
+        1,
+        1,
+        1
+      ],
+      "parking-exact": [
+        1,
+        1,
+        1
+      ],
+      "parking-semantic": [
+        null,
+        null,
+        null
+      ],
+      "parking-python": [
+        1,
+        1,
+        1
+      ],
+      "parking-similar": [
+        1,
+        1,
+        1
+      ],
+      "translation-exact": [
+        1,
+        1,
+        1
+      ],
+      "translation-semantic": [
+        null,
+        null,
+        null
+      ],
+      "translation-python": [
+        null,
+        null,
+        null
+      ],
+      "translation-similar": [
+        1,
+        1,
+        1
+      ],
+      "observatory-exact": [
+        1,
+        1,
+        1
+      ],
+      "observatory-semantic": [
+        null,
+        null,
+        null
+      ],
+      "observatory-python": [
+        null,
+        null,
+        null
+      ],
+      "observatory-similar": [
+        1,
+        1,
+        1
+      ],
+      "recycling-exact": [
+        1,
+        1,
+        1
+      ],
+      "recycling-semantic": [
+        null,
+        null,
+        null
+      ],
+      "recycling-python": [
+        1,
+        1,
+        1
+      ],
+      "recycling-similar": [
+        1,
+        1,
+        1
+      ],
+      "marathon-exact": [
+        1,
+        1,
+        1
+      ],
+      "marathon-semantic": [
+        null,
+        null,
+        null
+      ],
+      "marathon-python": [
+        1,
+        1,
+        1
+      ],
+      "marathon-similar": [
+        1,
+        1,
+        1
+      ],
+      "printing-exact": [
+        1,
+        1,
+        1
+      ],
+      "printing-semantic": [
+        null,
+        null,
+        null
+      ],
+      "printing-python": [
+        null,
+        null,
+        null
+      ],
+      "printing-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-exact": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-semantic": [
+        null,
+        null,
+        null
+      ],
+      "beekeeping-python": [
+        null,
+        null,
+        null
+      ],
+      "beekeeping-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-exact": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-semantic": [
+        null,
+        null,
+        null
+      ],
+      "kayaking-similar": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "chess-exact": [
+        1,
+        1,
+        1
+      ],
+      "chess-semantic": [
+        null,
+        null,
+        null
+      ],
+      "chess-similar": [
+        1,
+        1,
+        1
+      ],
+      "chess-adversarial": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "index_calls": [
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 255,
+      "eval_count": null,
+      "error": null,
+      "ms": 372.657
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 287,
+      "eval_count": null,
+      "error": null,
+      "ms": 169.678
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 253,
+      "eval_count": null,
+      "error": null,
+      "ms": 170.304
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 262,
+      "eval_count": null,
+      "error": null,
+      "ms": 151.185
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 267,
+      "eval_count": null,
+      "error": null,
+      "ms": 149.303
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 271,
+      "eval_count": null,
+      "error": null,
+      "ms": 157.591
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 266,
+      "eval_count": null,
+      "error": null,
+      "ms": 148.788
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 249,
+      "eval_count": null,
+      "error": null,
+      "ms": 145.544
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 256,
+      "eval_count": null,
+      "error": null,
+      "ms": 149.008
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 265,
+      "eval_count": null,
+      "error": null,
+      "ms": 150.79
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 261,
+      "eval_count": null,
+      "error": null,
+      "ms": 155.693
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 262,
+      "eval_count": null,
+      "error": null,
+      "ms": 168.473
+    }
+  ],
+  "warmup": {
+    "model": "nomic-embed-text:latest",
+    "provider_usd": 0,
+    "prompt_eval_count": 8,
+    "eval_count": null,
+    "error": null,
+    "ms": 58.716
+  },
+  "vector": {
+    "overall": {
+      "queries": 300,
+      "errors": 0,
+      "empty": 0,
+      "p50_ms": 74.95607700002438,
+      "p95_ms": 109.02383600023313,
+      "r1": 1,
+      "r3": 1,
+      "r5": 1,
+      "mrr10": 1.0
+    },
+    "categories": {
+      "absent": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 80.4772644996774,
+        "p95_ms": 104.69504399952712
+      },
+      "adversarial": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 71.92618199997014,
+        "p95_ms": 102.1725870004957,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "exact": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 71.71834399969157,
+        "p95_ms": 102.74542899969674,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "python": {
+        "queries": 48,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 78.4030739996524,
+        "p95_ms": 109.02383600023313,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "semantic": {
+        "queries": 60,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 73.02930450032363,
+        "p95_ms": 109.28234099992551,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "similar": {
+        "queries": 48,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 80.70662000000084,
+        "p95_ms": 105.96993299986934,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      }
+    },
+    "runs": [
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 69.97191500022382,
+        "p95_ms": 101.63655500036839,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 71.3520854997114,
+        "p95_ms": 100.02453099968989,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      {
+        "queries": 100,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 88.08101399972657,
+        "p95_ms": 113.17380399941612,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      }
+    ],
+    "first_relevant_rank": {
+      "hotel-exact": [
+        1,
+        1,
+        1
+      ],
+      "hotel-semantic": [
+        1,
+        1,
+        1
+      ],
+      "hotel-python": [
+        1,
+        1,
+        1
+      ],
+      "hotel-similar": [
+        1,
+        1,
+        1
+      ],
+      "robotics-exact": [
+        1,
+        1,
+        1
+      ],
+      "robotics-semantic": [
+        1,
+        1,
+        1
+      ],
+      "robotics-python": [
+        1,
+        1,
+        1
+      ],
+      "robotics-similar": [
+        1,
+        1,
+        1
+      ],
+      "coffee-exact": [
+        1,
+        1,
+        1
+      ],
+      "coffee-semantic": [
+        1,
+        1,
+        1
+      ],
+      "coffee-python": [
+        1,
+        1,
+        1
+      ],
+      "coffee-similar": [
+        1,
+        1,
+        1
+      ],
+      "theater-exact": [
+        1,
+        1,
+        1
+      ],
+      "theater-semantic": [
+        1,
+        1,
+        1
+      ],
+      "theater-python": [
+        1,
+        1,
+        1
+      ],
+      "theater-similar": [
+        1,
+        1,
+        1
+      ],
+      "garden-exact": [
+        1,
+        1,
+        1
+      ],
+      "garden-semantic": [
+        1,
+        1,
+        1
+      ],
+      "garden-python": [
+        1,
+        1,
+        1
+      ],
+      "garden-similar": [
+        1,
+        1,
+        1
+      ],
+      "parcels-exact": [
+        1,
+        1,
+        1
+      ],
+      "parcels-semantic": [
+        1,
+        1,
+        1
+      ],
+      "parcels-python": [
+        1,
+        1,
+        1
+      ],
+      "parcels-similar": [
+        1,
+        1,
+        1
+      ],
+      "museum-exact": [
+        1,
+        1,
+        1
+      ],
+      "museum-semantic": [
+        1,
+        1,
+        1
+      ],
+      "museum-python": [
+        1,
+        1,
+        1
+      ],
+      "museum-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "cycling-exact": [
+        1,
+        1,
+        1
+      ],
+      "cycling-semantic": [
+        1,
+        1,
+        1
+      ],
+      "cycling-python": [
+        1,
+        1,
+        1
+      ],
+      "cycling-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "textiles-exact": [
+        1,
+        1,
+        1
+      ],
+      "textiles-semantic": [
+        1,
+        1,
+        1
+      ],
+      "textiles-similar": [
+        1,
+        1,
+        1
+      ],
+      "textiles-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "weather-exact": [
+        1,
+        1,
+        1
+      ],
+      "weather-semantic": [
+        1,
+        1,
+        1
+      ],
+      "weather-similar": [
+        1,
+        1,
+        1
+      ],
+      "weather-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "podcast-exact": [
+        1,
+        1,
+        1
+      ],
+      "podcast-semantic": [
+        1,
+        1,
+        1
+      ],
+      "podcast-python": [
+        1,
+        1,
+        1
+      ],
+      "podcast-similar": [
+        1,
+        1,
+        1
+      ],
+      "parking-exact": [
+        1,
+        1,
+        1
+      ],
+      "parking-semantic": [
+        1,
+        1,
+        1
+      ],
+      "parking-python": [
+        1,
+        1,
+        1
+      ],
+      "parking-similar": [
+        1,
+        1,
+        1
+      ],
+      "translation-exact": [
+        1,
+        1,
+        1
+      ],
+      "translation-semantic": [
+        1,
+        1,
+        1
+      ],
+      "translation-python": [
+        1,
+        1,
+        1
+      ],
+      "translation-similar": [
+        1,
+        1,
+        1
+      ],
+      "observatory-exact": [
+        1,
+        1,
+        1
+      ],
+      "observatory-semantic": [
+        1,
+        1,
+        1
+      ],
+      "observatory-python": [
+        1,
+        1,
+        1
+      ],
+      "observatory-similar": [
+        1,
+        1,
+        1
+      ],
+      "recycling-exact": [
+        1,
+        1,
+        1
+      ],
+      "recycling-semantic": [
+        1,
+        1,
+        1
+      ],
+      "recycling-python": [
+        1,
+        1,
+        1
+      ],
+      "recycling-similar": [
+        1,
+        1,
+        1
+      ],
+      "marathon-exact": [
+        1,
+        1,
+        1
+      ],
+      "marathon-semantic": [
+        1,
+        1,
+        1
+      ],
+      "marathon-python": [
+        1,
+        1,
+        1
+      ],
+      "marathon-similar": [
+        1,
+        1,
+        1
+      ],
+      "printing-exact": [
+        1,
+        1,
+        1
+      ],
+      "printing-semantic": [
+        1,
+        1,
+        1
+      ],
+      "printing-python": [
+        1,
+        1,
+        1
+      ],
+      "printing-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-exact": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-semantic": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-python": [
+        1,
+        1,
+        1
+      ],
+      "beekeeping-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-exact": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-semantic": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-similar": [
+        1,
+        1,
+        1
+      ],
+      "kayaking-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "chess-exact": [
+        1,
+        1,
+        1
+      ],
+      "chess-semantic": [
+        1,
+        1,
+        1
+      ],
+      "chess-similar": [
+        1,
+        1,
+        1
+      ],
+      "chess-adversarial": [
+        1,
+        1,
+        1
+      ]
+    },
+    "query_prompt_tokens": 3996,
+    "query_provider_usd": 0
+  },
+  "comparison": {
+    "delta": {
+      "r1": 0.35,
+      "r3": 0.35,
+      "r5": 0.35,
+      "mrr10": 0.35,
+      "exact": 0
+    },
+    "adopt": true
+  }
+}

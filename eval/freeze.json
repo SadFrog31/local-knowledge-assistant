@@ -1,0 +1,31 @@
+{
+  "dataset": "ca0cdf1f3811887ef94cb2bacfc5f2eb0a0575743a8ee18ed062792c52861583",
+  "model": "nomic-embed-text:latest",
+  "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "document": "search_document: ",
+  "query": "search_query: ",
+  "gates": {
+    "r3": 0.85,
+    "r5": 0.9,
+    "mrr10": 0.7,
+    "p95_ms": 1000,
+    "gain": 0.05,
+    "exact_loss": 0.05,
+    "mrr_loss": 0.02
+  },
+  "python": "3.12.3",
+  "sqlite": "3.45.1",
+  "source": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "answer.py": "aeb11e113079ac68bea5e0bc127b4562eba1b0a38d9223642c78d634be5d7e87",
+    "chunking.py": "e7fca245fe6abf6debb5a441e52fd1b818cf67e3aedd10a4d62447dc49a92047",
+    "cli.py": "734e8658a1472e2922c0b9ad5d3269eac11feca70f87027b3d5198344b4bef38",
+    "discovery.py": "1f2b68d545b6624c56b4a57c50a8b74c43967fed1aa68fc300fa529704dbdc09",
+    "embeddings.py": "c991be6bab70734722de778b2e704a0aea70942b4b4a20f5a7a7fb3506ba9685",
+    "evaluation.py": "e7dc77c89c77249239451af8327c20d4c871c6b13326304bf37ed87332cde834",
+    "index.py": "013ab53592f6648bab2ce6dd838a44efbb1da3e10fb7eff5b9750c4b14aa586b",
+    "ollama.py": "b937ea4f8ea1491ec4e285e5b85915fe9fe714ed82d18bb4c7a44ed8514f59e9",
+    "retrieval.py": "89f086d86f3af3e4d3babae95acd28564bc7d9b20f68c40e736a5e5cb23dd7d9"
+  },
+  "ollama": "0.40.22"
+}

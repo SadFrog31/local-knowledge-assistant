@@ -36,7 +36,7 @@ Tests copy fixtures to temporary directories. They check exact source slices, de
 - SHA-256 covers raw file bytes. Passage IDs hash the UTF-8 Python default JSON array of relative POSIX path, file digest, start and end. Edits invalidate all IDs for that file. Renames count as removal and addition. Each scan rehashes inputs and replaces changed passages in one SQLite transaction. Avoid concurrent corpus edits during a scan.
 - Git metadata captures HEAD and repository-wide dirty state at scan start. A separate committed flag compares each file's bytes to its HEAD blob, including when a file is ignored or untracked. Only a matching blob supports citing the commit for that file. Unavailable Git or HEAD yields null revision fields. Use trusted Git configuration.
 - Search opens the database read-only. Whitespace-separated terms are quoted and joined with AND using FTS5 tokenization. Lower BM25 scores rank first, with ties ordered by path, start and ID. Results are limited to ten. The CLI returns an object with a random UUID per request (`query_id`), retrieval settings (`config`) and ranked passages (`hits`). Consumers of the original bare array should read `hits`, which is empty for no matches.
-- Files are read into memory. Git blob lookups run per file. There is no full Markdown parser, secret scanner, filesystem watcher or retrieval benchmark.
+- Files are read into memory. Git blob lookups run per file. There is no full Markdown parser, secret scanner, filesystem watcher or incremental background service.
 
 ## M2 local answering
 
@@ -60,3 +60,36 @@ An initial standalone generation probe timed out after 90 seconds. With the mode
 - The model selects one contiguous range or abstains. The application rejects invented source labels, malformed selections and ranges outside supplied lines. It reconstructs the excerpt and citation from indexed data. Treat excerpts as untrusted text. An irrelevant or malicious line may still be selected.
 - JSON includes answer, citations, abstained and model metadata. No evidence yields not found and null model. Provider or validation errors yield a null answer and exit 1. Metadata includes tag, elapsed milliseconds, token counts when available, provider charge and error code. The CLI writes no trace files. Protect output and the plaintext index.
 - The full offline suite passed 30 tests plus both Ruff checks using the commands above. Mocked cases cover malformed responses, timeout, unavailable models, abstention, injection and invalid citations. The live smoke test is separate.
+
+## M3 evaluation
+
+Run from the repository root. The offline baseline needs no model. Both full comparisons need Windows interop and local Ollama. On this host the sandbox blocked interop and GPU inspection, so the live commands ran outside it. Check installed tags with the M2 command above. With explicit download approval we installed the embedding model using the command below. Skip the pull if already installed. A later tag may point to a different digest and will fail validation.
+
+```bash
+nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv
+OLLAMA_HOST=http://127.0.0.1:11434 ollama.exe pull nomic-embed-text:latest
+uv run lka evaluate dev --baseline-only > /tmp/lka-base.json
+uv run lka evaluate dev > /tmp/lka-dev.json
+```
+
+The evaluator uses temporary indexes independent of the CLI database. It embeds batches of up to 16 passages, caches float32 BLOBs by model digest and prefixed content hash, and drops obsolete keys on preparation. Each benchmark starts with an empty cache. Vectors are normalized again after loading. Query scoring scans the in-memory matrix by cosine similarity, with ties in path, start and ID order. The model receives text only, without paths, and truncation is disabled. Local GGUF checks bracket the run. Keep Ollama tags stable during evaluation.
+
+The checked-in freeze was extracted from the successful development report before held-out scoring. The evaluator checks Python, SQLite, Ollama, model digest, dataset, gates, prefixes and package source hashes. Use the original revision and matching environment to reproduce it. Do not overwrite the freeze to accommodate later code changes. The JSON reports include timings, ranked passage IDs, scores, per-call metadata and failure codes. The summary script retains category metrics, ranks and aggregate query costs without ranked candidate lists.
+
+```bash
+uv run lka evaluate held > /tmp/lka-held.json
+python3 eval/summarize.py < /tmp/lka-dev.json > eval/results/dev.json
+python3 eval/summarize.py < /tmp/lka-held.json > eval/results/held.json
+```
+
+The last two commands reproduce the report export and overwrite the checked-in measurements. Redirect to temporary files for comparison. See [evaluation](evaluation.md) for scores and limitations.
+
+## M4 reproduction record
+
+Follow the [README demo](../README.md#run-the-offline-demo) from a checkout containing the M3 and M4 files. Run in the Linux filesystem with a fresh virtual environment and empty index directory. Use `umask 077` first. The [security review](security.md) covers existing databases. For cached offline installation we verified `uv sync --offline --locked` and also ran the README sequence with `UV_OFFLINE=1` and a populated uv cache. No model is needed for the offline tests.
+
+At verification time HEAD was M2, `55f848458fb6e2930f81cda968ae7056a9a46d3a`. A clean local clone verified fixture indexing and Markdown search with dirty=0 and committed=1. The fixture tree was `6cb26905efbe96e143f3b1b67273ef5096da68fd`. The current delivery also included pending files, so we exported them through a temporary Git index using `git checkout-index` into an empty directory without .git, .venv or indexes. Git fields in that export were null. A clone of M2 alone cannot reproduce M3 or M4.
+
+The full export reproduced the README search ranges, repeat indexing and missing-evidence output. All 46 tests and both Ruff checks passed. The offline dev run reproduced 65% Recall@3. Tests recompute aggregate recall and MRR from both saved reports. We verified all package source hashes against [the freeze](../eval/freeze.json). M4 reused the original M3 measurements without another held-out run. The [manifest](../eval/v1/manifest.json) pins both corpus snapshots and case revisions.
+
+A separate live check in the isolated export used `uv run --offline lka ask "How does cache invalidation work?"` with Windows interop. Here offline applies to uv package access. Local Ollama 0.40.22 served qwen3.5:9b Q4_K_M (observed digest `56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90`). The configuration uses temperature 0, thinking disabled, context 4096 and at most 96 generated tokens with structured JSON output. The answer cited line 4, with 107 prompt tokens, 20 output tokens, 5,028.04 ms and USD 0 provider charge. This is one smoke test. See [runtime and overhead](evaluation.md#runtime-and-overhead) for the machine and embedding measurements.

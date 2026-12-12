@@ -1,0 +1,790 @@
+{
+  "split": "dev",
+  "config": {
+    "dataset": "ca0cdf1f3811887ef94cb2bacfc5f2eb0a0575743a8ee18ed062792c52861583",
+    "model": "nomic-embed-text:latest",
+    "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "document": "search_document: ",
+    "query": "search_query: ",
+    "gates": {
+      "r3": 0.85,
+      "r5": 0.9,
+      "mrr10": 0.7,
+      "p95_ms": 1000,
+      "gain": 0.05,
+      "exact_loss": 0.05,
+      "mrr_loss": 0.02
+    },
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "source": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "answer.py": "aeb11e113079ac68bea5e0bc127b4562eba1b0a38d9223642c78d634be5d7e87",
+      "chunking.py": "e7fca245fe6abf6debb5a441e52fd1b818cf67e3aedd10a4d62447dc49a92047",
+      "cli.py": "734e8658a1472e2922c0b9ad5d3269eac11feca70f87027b3d5198344b4bef38",
+      "discovery.py": "1f2b68d545b6624c56b4a57c50a8b74c43967fed1aa68fc300fa529704dbdc09",
+      "embeddings.py": "c991be6bab70734722de778b2e704a0aea70942b4b4a20f5a7a7fb3506ba9685",
+      "evaluation.py": "e7dc77c89c77249239451af8327c20d4c871c6b13326304bf37ed87332cde834",
+      "index.py": "013ab53592f6648bab2ce6dd838a44efbb1da3e10fb7eff5b9750c4b14aa586b",
+      "ollama.py": "b937ea4f8ea1491ec4e285e5b85915fe9fe714ed82d18bb4c7a44ed8514f59e9",
+      "retrieval.py": "89f086d86f3af3e4d3babae95acd28564bc7d9b20f68c40e736a5e5cb23dd7d9"
+    },
+    "ollama": "0.40.22"
+  },
+  "index": {
+    "changed": 60,
+    "unchanged": 0,
+    "removed": 1,
+    "passages": 192,
+    "ms": 17.764469999747234,
+    "bytes": 90112,
+    "vector_ms": 60400.97112100011,
+    "vector_bytes": 815104
+  },
+  "fts": {
+    "overall": {
+      "queries": 150,
+      "errors": 0,
+      "empty": 72,
+      "p50_ms": 0.30757500007894123,
+      "p95_ms": 0.40022999928623904,
+      "r1": 0.65,
+      "r3": 0.65,
+      "r5": 0.65,
+      "mrr10": 0.65
+    },
+    "categories": {
+      "absent": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 30,
+        "p50_ms": 0.25906500059136306,
+        "p95_ms": 0.2880000001823646
+      },
+      "adversarial": {
+        "queries": 12,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.33156000017697806,
+        "p95_ms": 0.43217999973421684,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "exact": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.3289950000180397,
+        "p95_ms": 0.4739400001199101,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "python": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 12,
+        "p50_ms": 0.31050000006871414,
+        "p95_ms": 0.3982500002166489,
+        "r1": 0.5,
+        "r3": 0.5,
+        "r5": 0.5,
+        "mrr10": 0.5
+      },
+      "semantic": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 30,
+        "p50_ms": 0.27279000050839386,
+        "p95_ms": 0.36189000002195826,
+        "r1": 0,
+        "r3": 0,
+        "r5": 0,
+        "mrr10": 0
+      },
+      "similar": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 0.3485700003693637,
+        "p95_ms": 0.4021200002171099,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      }
+    },
+    "runs": [
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 24,
+        "p50_ms": 0.3089249998993182,
+        "p95_ms": 0.43217999973421684,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      },
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 24,
+        "p50_ms": 0.3086550000261923,
+        "p95_ms": 0.37448999955813633,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      },
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 24,
+        "p50_ms": 0.3040649999093148,
+        "p95_ms": 0.3840299996227259,
+        "r1": 0.65,
+        "r3": 0.65,
+        "r5": 0.65,
+        "mrr10": 0.65
+      }
+    ],
+    "first_relevant_rank": {
+      "bakery-exact": [
+        1,
+        1,
+        1
+      ],
+      "bakery-semantic": [
+        null,
+        null,
+        null
+      ],
+      "bakery-python": [
+        1,
+        1,
+        1
+      ],
+      "bakery-similar": [
+        1,
+        1,
+        1
+      ],
+      "library-exact": [
+        1,
+        1,
+        1
+      ],
+      "library-semantic": [
+        null,
+        null,
+        null
+      ],
+      "library-python": [
+        1,
+        1,
+        1
+      ],
+      "library-similar": [
+        1,
+        1,
+        1
+      ],
+      "ferry-exact": [
+        1,
+        1,
+        1
+      ],
+      "ferry-semantic": [
+        null,
+        null,
+        null
+      ],
+      "ferry-python": [
+        null,
+        null,
+        null
+      ],
+      "ferry-similar": [
+        1,
+        1,
+        1
+      ],
+      "pottery-exact": [
+        1,
+        1,
+        1
+      ],
+      "pottery-semantic": [
+        null,
+        null,
+        null
+      ],
+      "pottery-python": [
+        null,
+        null,
+        null
+      ],
+      "pottery-similar": [
+        1,
+        1,
+        1
+      ],
+      "orchard-exact": [
+        1,
+        1,
+        1
+      ],
+      "orchard-semantic": [
+        null,
+        null,
+        null
+      ],
+      "orchard-python": [
+        1,
+        1,
+        1
+      ],
+      "orchard-similar": [
+        1,
+        1,
+        1
+      ],
+      "cinema-exact": [
+        1,
+        1,
+        1
+      ],
+      "cinema-semantic": [
+        null,
+        null,
+        null
+      ],
+      "cinema-python": [
+        1,
+        1,
+        1
+      ],
+      "cinema-similar": [
+        1,
+        1,
+        1
+      ],
+      "laundry-exact": [
+        1,
+        1,
+        1
+      ],
+      "laundry-semantic": [
+        null,
+        null,
+        null
+      ],
+      "laundry-python": [
+        null,
+        null,
+        null
+      ],
+      "laundry-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-exact": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-semantic": [
+        null,
+        null,
+        null
+      ],
+      "aquarium-python": [
+        null,
+        null,
+        null
+      ],
+      "aquarium-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "hiking-exact": [
+        1,
+        1,
+        1
+      ],
+      "hiking-semantic": [
+        null,
+        null,
+        null
+      ],
+      "hiking-similar": [
+        1,
+        1,
+        1
+      ],
+      "hiking-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "choir-exact": [
+        1,
+        1,
+        1
+      ],
+      "choir-semantic": [
+        null,
+        null,
+        null
+      ],
+      "choir-similar": [
+        1,
+        1,
+        1
+      ],
+      "choir-adversarial": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "index_calls": [
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 255,
+      "eval_count": null,
+      "error": null,
+      "ms": 56275.748
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 287,
+      "eval_count": null,
+      "error": null,
+      "ms": 214.874
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 253,
+      "eval_count": null,
+      "error": null,
+      "ms": 190.64
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 262,
+      "eval_count": null,
+      "error": null,
+      "ms": 201.489
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 267,
+      "eval_count": null,
+      "error": null,
+      "ms": 196.281
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 271,
+      "eval_count": null,
+      "error": null,
+      "ms": 207.282
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 266,
+      "eval_count": null,
+      "error": null,
+      "ms": 194.177
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 249,
+      "eval_count": null,
+      "error": null,
+      "ms": 1835.284
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 256,
+      "eval_count": null,
+      "error": null,
+      "ms": 268.703
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 265,
+      "eval_count": null,
+      "error": null,
+      "ms": 237.452
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 261,
+      "eval_count": null,
+      "error": null,
+      "ms": 229.858
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "provider_usd": 0,
+      "prompt_eval_count": 262,
+      "eval_count": null,
+      "error": null,
+      "ms": 224.044
+    }
+  ],
+  "warmup": {
+    "model": "nomic-embed-text:latest",
+    "provider_usd": 0,
+    "prompt_eval_count": 8,
+    "eval_count": null,
+    "error": null,
+    "ms": 1224.362
+  },
+  "vector": {
+    "overall": {
+      "queries": 150,
+      "errors": 0,
+      "empty": 0,
+      "p50_ms": 67.23285799989753,
+      "p95_ms": 99.37576999982412,
+      "r1": 0.975,
+      "r3": 1,
+      "r5": 1,
+      "mrr10": 0.9875
+    },
+    "categories": {
+      "absent": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 66.76083750016915,
+        "p95_ms": 95.73982300025818
+      },
+      "adversarial": {
+        "queries": 12,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 64.60893400071654,
+        "p95_ms": 120.11878700013767,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "exact": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 71.24987149973094,
+        "p95_ms": 1474.4633569998769,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "python": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 69.72876050031118,
+        "p95_ms": 102.112003000002,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      },
+      "semantic": {
+        "queries": 30,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 66.44890050029062,
+        "p95_ms": 102.71413999998913,
+        "r1": 0.9,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 0.95
+      },
+      "similar": {
+        "queries": 24,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 68.7196000003496,
+        "p95_ms": 92.45027900033165,
+        "r1": 1,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 1.0
+      }
+    },
+    "runs": [
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 61.7232350004997,
+        "p95_ms": 146.4904429994931,
+        "r1": 0.975,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 0.9875
+      },
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 77.88782400029959,
+        "p95_ms": 92.29254699948797,
+        "r1": 0.975,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 0.9875
+      },
+      {
+        "queries": 50,
+        "errors": 0,
+        "empty": 0,
+        "p50_ms": 85.38597849974394,
+        "p95_ms": 98.53788700002042,
+        "r1": 0.975,
+        "r3": 1,
+        "r5": 1,
+        "mrr10": 0.9875
+      }
+    ],
+    "first_relevant_rank": {
+      "bakery-exact": [
+        1,
+        1,
+        1
+      ],
+      "bakery-semantic": [
+        1,
+        1,
+        1
+      ],
+      "bakery-python": [
+        1,
+        1,
+        1
+      ],
+      "bakery-similar": [
+        1,
+        1,
+        1
+      ],
+      "library-exact": [
+        1,
+        1,
+        1
+      ],
+      "library-semantic": [
+        1,
+        1,
+        1
+      ],
+      "library-python": [
+        1,
+        1,
+        1
+      ],
+      "library-similar": [
+        1,
+        1,
+        1
+      ],
+      "ferry-exact": [
+        1,
+        1,
+        1
+      ],
+      "ferry-semantic": [
+        1,
+        1,
+        1
+      ],
+      "ferry-python": [
+        1,
+        1,
+        1
+      ],
+      "ferry-similar": [
+        1,
+        1,
+        1
+      ],
+      "pottery-exact": [
+        1,
+        1,
+        1
+      ],
+      "pottery-semantic": [
+        1,
+        1,
+        1
+      ],
+      "pottery-python": [
+        1,
+        1,
+        1
+      ],
+      "pottery-similar": [
+        1,
+        1,
+        1
+      ],
+      "orchard-exact": [
+        1,
+        1,
+        1
+      ],
+      "orchard-semantic": [
+        1,
+        1,
+        1
+      ],
+      "orchard-python": [
+        1,
+        1,
+        1
+      ],
+      "orchard-similar": [
+        1,
+        1,
+        1
+      ],
+      "cinema-exact": [
+        1,
+        1,
+        1
+      ],
+      "cinema-semantic": [
+        1,
+        1,
+        1
+      ],
+      "cinema-python": [
+        1,
+        1,
+        1
+      ],
+      "cinema-similar": [
+        1,
+        1,
+        1
+      ],
+      "laundry-exact": [
+        1,
+        1,
+        1
+      ],
+      "laundry-semantic": [
+        2,
+        2,
+        2
+      ],
+      "laundry-python": [
+        1,
+        1,
+        1
+      ],
+      "laundry-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-exact": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-semantic": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-python": [
+        1,
+        1,
+        1
+      ],
+      "aquarium-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "hiking-exact": [
+        1,
+        1,
+        1
+      ],
+      "hiking-semantic": [
+        1,
+        1,
+        1
+      ],
+      "hiking-similar": [
+        1,
+        1,
+        1
+      ],
+      "hiking-adversarial": [
+        1,
+        1,
+        1
+      ],
+      "choir-exact": [
+        1,
+        1,
+        1
+      ],
+      "choir-semantic": [
+        1,
+        1,
+        1
+      ],
+      "choir-similar": [
+        1,
+        1,
+        1
+      ],
+      "choir-adversarial": [
+        1,
+        1,
+        1
+      ]
+    },
+    "query_prompt_tokens": 1923,
+    "query_provider_usd": 0
+  },
+  "comparison": {
+    "delta": {
+      "r1": 0.32499999999999996,
+      "r3": 0.35,
+      "r5": 0.35,
+      "mrr10": 0.3375,
+      "exact": 0
+    },
+    "adopt": true
+  }
+}

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .answer import ask
+from .evaluation import evaluate
 from .index import index
 from .retrieval import retrieval_result
 
@@ -17,9 +18,14 @@ def main():
     commands.add_parser("index").add_argument("root", type=Path)
     commands.add_parser("search").add_argument("query")
     commands.add_parser("ask").add_argument("question")
+    bench = commands.add_parser("evaluate")
+    bench.add_argument("split", choices=("dev", "held"))
+    bench.add_argument("--baseline-only", action="store_true")
     args = parser.parse_args()
     try:
-        if args.command == "index":
+        if args.command == "evaluate":
+            result = evaluate(args.split, args.baseline_only)
+        elif args.command == "index":
             result = index(args.root, args.db)
         elif args.command == "ask":
             question = sys.stdin.read(513) if args.question == "-" else args.question
@@ -29,5 +35,9 @@ def main():
     except (OSError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))
+    if args.command == "evaluate" and (
+        result.get("error") or result.get("vector", {}).get("overall", {}).get("errors")
+    ):
+        return 1
     if args.command == "ask" and result["model"] and result["model"]["error"]:
         return 1

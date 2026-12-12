@@ -39,14 +39,18 @@ STOP = {
 }
 
 
-def select(db, question):
+def candidates(db, question):
     words = [w for w in re.findall(r"\w+", question) if w.casefold() not in STOP]
     if not words:
-        return {}, {}
+        return []
+    return search(db, " ".join(words))
+
+
+def select(db, question):
     hits = {}
     evidence = {}
     remaining = 4000
-    for hit in search(db, " ".join(words))[:3]:
+    for hit in candidates(db, question)[:3]:
         label = f"S{len(hits) + 1}"
         lines = {}
         for number, line in enumerate(

@@ -1,9 +1,11 @@
 # Session handoff
 
-M2 complete and reviewed. The CLI uses Windows curl through WSL interop to reach Windows Ollama on loopback. No network changes. Direct WSL HTTP remains unverified since M0 failures.
+M4 delivery and local security review complete. README covers the offline demo, local answer and measured trade-offs. See docs/development.md for exact reproduction details and docs/security.md for scope and risks.
 
-Verified `uv run lka index tests/fixtures`, `uv run lka search "cache invalidation"` and `uv run lka ask "How does cache invalidation work?"`. Local qwen3.5:9b Q4_K_M selected “Discard expired entries before reading.” from guide/cache.md line 4. One loaded-model call took 32.1 seconds after an earlier standalone probe timed out at 90 seconds. No benchmark. Missing evidence returned not found without inference.
+M3 and M4 ship together. The frozen v1 comparison used 192 synthetic passages. Held Recall@3 was 52/80 for FTS5 and 80/80 for local embeddings.
 
-`uv run pytest -q` passed 30 tests. `uv run ruff check .` and `uv run ruff format --check .` passed. See docs/development.md for limits. Answers quote one validated indexed span. Relevance and truth remain unevaluated.
+`uv sync --locked`, indexing, both searches, repeat indexing and no-hit abstention passed. Windows Ollama qwen3.5:9b cited guide/cache.md line 4 in one live check. `uv run pytest -q` passed 46 tests. Both Ruff checks passed. `uv run lka evaluate dev --baseline-only` reproduced 65% Recall@3. Frozen M3 sources unchanged. Held scores verified from saved ranks.
 
-Next, use a fresh session for M3 planning. Read AGENTS.md, this handoff and docs/project.md. Use the Resume prompt in docs/prompts.md once approved. Propose a frozen evaluation split, retrieval metrics and thresholds before implementation or held-out evaluation. M3 awaits approval.
+Existing index was 0644. Use umask 077 before new indexes and review existing permissions. Search and ask retain FTS5. Embeddings returned candidates for every absent question.
+
+Next, scope abstention evaluation before integrating embeddings into ask. Use fresh held cases for future tuning.

@@ -1,63 +1,73 @@
 # Local Knowledge Assistant
 
-A local-first retrieval-augmented generation (RAG) project for answering questions about Markdown documents and Python source code with verifiable citations.
+Search Markdown and Python files locally and ask questions with line-level citations. A Python CLI indexes changes in SQLite FTS5. For answers, a local Ollama model selects a source span and Python reconstructs the quote from indexed text.
 
-**M2 complete.** Index Markdown and Python, search ranked passages and ask questions locally. Ollama selects source lines. The CLI validates the selection and returns the indexed text with a citation.
+**Retrieval result** — On 80 answerable synthetic held-out questions, local embeddings found the expected passage in the top three for 80 questions and FTS5 for 52. Embeddings also returned candidates for all 20 unanswerable questions. The evaluation CLI compares both engines. Search and ask retain FTS5 pending abstention testing.
 
-## Quick start
+[Measured results](docs/evaluation.md#results-and-decision) · [Reproduction guide](docs/development.md) · [Security review](docs/security.md)
 
-From the repository root on Ubuntu with uv, Python 3.12+ and SQLite FTS5, run
+## Run the offline demo
+
+Start in a fresh checkout containing [the evaluation freeze](eval/freeze.json). Use Ubuntu or WSL with Git, uv, Python 3.12+ and SQLite FTS5. The first sync needs package access or a populated uv cache. The demo uses synthetic inputs and needs no model.
 
 ```bash
+umask 077
 uv sync --locked
 uv run lka index tests/fixtures
 uv run lka search "cache invalidation"
-uv run pytest -q
-uv run ruff check .
-uv run ruff format --check .
+uv run lka search refresh_index
+uv run lka index tests/fixtures
+echo 'unicorns' | uv run lka ask -
 ```
 
-The synthetic demo indexed four files into eight passages. The intentional syntax error in `broken.py` produces a warning on first indexing. The search returned `guide/cache.md` lines 3–5. Repeating the index command left all four files unchanged. Thirty tests and both Ruff checks passed.
+| Step | Observed output |
+| --- | --- |
+| First index | 4 changed, 0 unchanged, 0 removed, 8 passages |
+| Markdown search | One hit in [guide/cache.md, lines 3–5](tests/fixtures/guide/cache.md#L3-L5) |
+| Python search | One hit in [store.py, lines 4–8](tests/fixtures/store.py#L4-L8) |
+| Repeat index | 0 changed, 4 unchanged, 0 removed, 8 passages |
+| Missing evidence | `{"answer":"not found","citations":[],"abstained":true,"model":null}` |
 
-The default database is `indexes/lka.sqlite`. Use a separate database per corpus with `uv run lka --db indexes/other.sqlite index PATH` and the same `--db` before `search`. Rerun indexing after edits. Search prints a JSON object containing a per-request `query_id`, retrieval `config` and up to ten ranked `hits` with passage text, relative path, inclusive lines, IDs, file hashes, Git metadata and BM25 scores.
+The syntax warning for `broken.py` demonstrates whole-file fallback. Results include passage hashes and Git provenance when available. Run indexing again after edits. Use a distinct database per root, for example `uv run lka --db indexes/other.sqlite index PATH`. Pass the same `--db` before search or ask.
 
-## Ask a question from WSL
+The default index at `indexes/lka.sqlite` contains plaintext. The shell setting above restricts newly created files in that shell. [Check existing permissions](docs/security.md#local-storage) before indexing private documents.
 
-With Windows interop enabled and `qwen3.5:9b` already installed in Windows Ollama, run the following after indexing the fixtures.
+## Ask with Windows Ollama
+
+Enable WSL interop and start Windows Ollama with local `qwen3.5:9b` installed. After indexing the fixtures, run
 
 ```bash
 uv run lka ask "How does cache invalidation work?"
 ```
 
-The live smoke test returned “Discard expired entries before reading.” with a citation to [guide/cache.md line 4](tests/fixtures/guide/cache.md#L4). Use `uv run lka ask -` to read a private question from standard input. Protect terminal output because it includes source text.
+The live run returned the following fields, abbreviated to show the citation.
 
-Missing evidence yields `not found`. A provider failure or invalid citation returns a null answer, an error code and exit status 1.
+```json
+{
+  "answer": "Discard expired entries before reading.",
+  "citations": [{"path": "guide/cache.md", "start": 4, "end": 4}],
+  "abstained": false
+}
+```
 
-## Current architecture
+Check the [original line](tests/fixtures/guide/cache.md#L4). Model selection can vary. Use `uv run lka ask -` with standard input for sensitive questions. A provider failure or invalid citation returns a null answer, an error code and exit status 1.
 
-The indexer walks one root, filters files, hashes their bytes and splits changed files at Markdown headings or top-level Python definitions. Heading-free Markdown and malformed Python remain searchable as whole files. SQLite commits additions, replacements and removals together. FTS5 ranks passages containing all query terms.
+## Architecture and trade-offs
 
-## Roadmap
+1. **Index** — Filter paths and file types, hash source bytes and split Markdown at headings and Python at top-level definitions. Apply modifications and removals in a SQLite transaction. Git metadata distinguishes matching committed files from local edits.
+2. **Retrieve** — Search joins quoted terms with AND and ranks by BM25. Ask first removes common question words, then supplies up to three passages within a 4,000-byte budget. Strict matching is fast and misses paraphrases.
+3. **Answer** — Windows curl sends evidence to loopback Ollama. The model selects a contiguous range or abstains. The CLI rejects unknown labels and unseen lines. Valid excerpts can still be irrelevant, malicious or stale.
+4. **Evaluate** — A separate temporary index compares the ask baseline with exact cosine search over local 768-dimensional vectors. Held-out warm p95 was 0.39 ms for FTS5 and 109.02 ms for embeddings. Scanning every vector is practical for this 192-passage experiment. Larger corpora remain untested.
 
-| Milestone | Outcome | Status |
-| --- | --- | --- |
-| M0 | Confirm runtime, design, evaluation format, and acceptance criteria | Complete |
-| M1 | CLI ingestion and incremental SQLite FTS5 search | Complete |
-| M2 | Local answering with validated citations and abstention | Complete |
-| M3 | Compare keyword and embedding retrieval on a fixed evaluation split | Planned |
-| M4 | Reproducible demo, verification instructions, and measured report | Planned |
+## Verify the delivery
 
-## Documentation
+```bash
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
+uv run lka evaluate dev --baseline-only > /tmp/lka-base.json
+```
 
-- [Technical specification](docs/project.md)
-- [Development environment](docs/development.md)
-- [Evaluation protocol and results status](docs/evaluation.md)
-- [Current handoff](docs/status.md)
-- [Codex instructions](AGENTS.md)
-- [Reusable task prompts](docs/prompts.md)
+The development baseline scored 65% Recall@3. The [full benchmark instructions](docs/development.md#m3-evaluation) specify the pinned environment and local embedding model. The [protocol](docs/evaluation.md) explains the frozen splits, thresholds, failure cases and limitations. No answer-quality benchmark has been run.
 
-## Limitations
-
-M1 targets small UTF-8 corpora on Linux/WSL. It skips symlinks and uses explicit filename and binary filters independent of Git. These filters cannot identify every secret. Choose a reviewed corpus and protect the plaintext database and search output. See [development notes](docs/development.md) for parsing and revision rules.
-
-Index and search work offline without Ollama. Answering uses Windows curl over loopback. Strict keyword matching and limited context can miss evidence. A valid citation proves the excerpt came from the index. It does not establish relevance, truth or freshness. No retrieval quality or performance benchmark has been run.
+See the [technical specification](docs/project.md), [handoff](docs/status.md) and [repository instructions](AGENTS.md).

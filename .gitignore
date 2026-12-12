@@ -36,3 +36,11 @@ traces/
 .idea/
 .DS_Store
 Thumbs.db
+# SQLite temporary journals and shared memory
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
