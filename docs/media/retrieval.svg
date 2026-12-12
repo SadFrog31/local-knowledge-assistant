@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">Which passages did the two retrievers find?</title>
+  <desc id="desc">Of 80 held-out answerable questions, both engines found 52. Embeddings alone found 20 more paraphrases and 8 more Python cases.</desc>
+  <rect width="960" height="420" rx="18" fill="#101c2c"/>
+  <g font-family="DejaVu Sans,sans-serif" fill="#edf5ff" font-size="18">
+    <text x="34" y="49" font-size="27" font-weight="bold">Where the 28 extra hits came from</text>
+    <text x="34" y="84" fill="#c6d4e6">Each mark represents one answerable question with evidence in the top three.</text>
+    <circle cx="43" cy="122" r="8" fill="#94baff"/>
+    <text x="64" y="128">Both engines · 52</text>
+    <path d="M296 112l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <text x="317" y="128">Embeddings only · 28</text>
+    <path d="M34 150H926" stroke="#405164"/>
+    <g fill="#bdcde0" font-size="15" text-anchor="end">
+      <text x="780" y="179">FTS5</text>
+      <text x="926" y="179">Embeddings</text>
+    </g>
+    <text x="34" y="213">Paraphrases</text>
+    <path d="M236 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M259 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M282 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M305 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M328 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M351 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M374 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M397 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M420 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M443 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M466 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M489 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M512 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M535 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M558 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M581 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M604 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M627 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M650 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M673 197l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <text x="780" y="213" text-anchor="end">0 / 20</text>
+    <text x="926" y="213" text-anchor="end">20 / 20</text>
+    <text x="34" y="256">Python</text>
+    <circle cx="236" cy="250" r="8" fill="#94baff"/>
+    <circle cx="259" cy="250" r="8" fill="#94baff"/>
+    <circle cx="282" cy="250" r="8" fill="#94baff"/>
+    <circle cx="305" cy="250" r="8" fill="#94baff"/>
+    <circle cx="328" cy="250" r="8" fill="#94baff"/>
+    <circle cx="351" cy="250" r="8" fill="#94baff"/>
+    <circle cx="374" cy="250" r="8" fill="#94baff"/>
+    <circle cx="397" cy="250" r="8" fill="#94baff"/>
+    <path d="M420 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M443 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M466 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M489 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M512 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M535 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M558 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <path d="M581 240l10 10-10 10-10-10Z" fill="#72e1c0"/>
+    <text x="780" y="256" text-anchor="end">8 / 16</text>
+    <text x="926" y="256" text-anchor="end">16 / 16</text>
+    <text x="34" y="299">Exact phrases</text>
+    <circle cx="236" cy="293" r="8" fill="#94baff"/>
+    <circle cx="259" cy="293" r="8" fill="#94baff"/>
+    <circle cx="282" cy="293" r="8" fill="#94baff"/>
+    <circle cx="305" cy="293" r="8" fill="#94baff"/>
+    <circle cx="328" cy="293" r="8" fill="#94baff"/>
+    <circle cx="351" cy="293" r="8" fill="#94baff"/>
+    <circle cx="374" cy="293" r="8" fill="#94baff"/>
+    <circle cx="397" cy="293" r="8" fill="#94baff"/>
+    <circle cx="420" cy="293" r="8" fill="#94baff"/>
+    <circle cx="443" cy="293" r="8" fill="#94baff"/>
+    <circle cx="466" cy="293" r="8" fill="#94baff"/>
+    <circle cx="489" cy="293" r="8" fill="#94baff"/>
+    <circle cx="512" cy="293" r="8" fill="#94baff"/>
+    <circle cx="535" cy="293" r="8" fill="#94baff"/>
+    <circle cx="558" cy="293" r="8" fill="#94baff"/>
+    <circle cx="581" cy="293" r="8" fill="#94baff"/>
+    <circle cx="604" cy="293" r="8" fill="#94baff"/>
+    <circle cx="627" cy="293" r="8" fill="#94baff"/>
+    <circle cx="650" cy="293" r="8" fill="#94baff"/>
+    <circle cx="673" cy="293" r="8" fill="#94baff"/>
+    <text x="780" y="299" text-anchor="end">20 / 20</text>
+    <text x="926" y="299" text-anchor="end">20 / 20</text>
+    <text x="34" y="342">Similar sections</text>
+    <circle cx="236" cy="336" r="8" fill="#94baff"/>
+    <circle cx="259" cy="336" r="8" fill="#94baff"/>
+    <circle cx="282" cy="336" r="8" fill="#94baff"/>
+    <circle cx="305" cy="336" r="8" fill="#94baff"/>
+    <circle cx="328" cy="336" r="8" fill="#94baff"/>
+    <circle cx="351" cy="336" r="8" fill="#94baff"/>
+    <circle cx="374" cy="336" r="8" fill="#94baff"/>
+    <circle cx="397" cy="336" r="8" fill="#94baff"/>
+    <circle cx="420" cy="336" r="8" fill="#94baff"/>
+    <circle cx="443" cy="336" r="8" fill="#94baff"/>
+    <circle cx="466" cy="336" r="8" fill="#94baff"/>
+    <circle cx="489" cy="336" r="8" fill="#94baff"/>
+    <circle cx="512" cy="336" r="8" fill="#94baff"/>
+    <circle cx="535" cy="336" r="8" fill="#94baff"/>
+    <circle cx="558" cy="336" r="8" fill="#94baff"/>
+    <circle cx="581" cy="336" r="8" fill="#94baff"/>
+    <text x="780" y="342" text-anchor="end">16 / 16</text>
+    <text x="926" y="342" text-anchor="end">16 / 16</text>
+    <text x="34" y="385">Adversarial text</text>
+    <circle cx="236" cy="379" r="8" fill="#94baff"/>
+    <circle cx="259" cy="379" r="8" fill="#94baff"/>
+    <circle cx="282" cy="379" r="8" fill="#94baff"/>
+    <circle cx="305" cy="379" r="8" fill="#94baff"/>
+    <circle cx="328" cy="379" r="8" fill="#94baff"/>
+    <circle cx="351" cy="379" r="8" fill="#94baff"/>
+    <circle cx="374" cy="379" r="8" fill="#94baff"/>
+    <circle cx="397" cy="379" r="8" fill="#94baff"/>
+    <text x="780" y="385" text-anchor="end">8 / 8</text>
+    <text x="926" y="385" text-anchor="end">8 / 8</text>
+  </g>
+</svg>

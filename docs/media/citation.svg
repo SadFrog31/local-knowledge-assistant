@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 326" width="960" height="326" role="img" aria-labelledby="title desc">
+  <title id="title">From a cache question to the exact source line</title>
+  <desc id="desc">The local model selected line 4 of guide/cache.md. The CLI returned the indexed wording, Discard expired entries before reading.</desc>
+  <rect width="960" height="326" rx="18" fill="#101c2c"/>
+  <g font-family="DejaVu Sans Mono,monospace" font-size="18" fill="#eaf1f8">
+    <g fill="#72e1c0" font-weight="bold" font-size="15" letter-spacing="2">
+      <text x="34" y="39">01   /   ASK</text>
+      <text x="34" y="136">02   /   INDEXED SOURCE</text>
+      <text x="34" y="278">03   /   QUOTE</text>
+    </g>
+    <text x="34" y="77" fill="#72e1c0">$</text>
+    <text x="61" y="77">lka ask "How does cache invalidation work?"</text>
+    <path d="M34 99H926 M34 249H926" stroke="#324559"/>
+    <text x="926" y="136" text-anchor="end" fill="#b0c9eb" font-size="17">guide/cache.md</text>
+    <text x="53" y="170" fill="#92a9c2">3   # Cache invalidation</text>
+    <rect x="34" y="181" width="892" height="40" rx="5" fill="#163e40"/>
+    <path d="M36 181V221" stroke="#72e1c0" stroke-width="4"/>
+    <text x="53" y="207" fill="#82f3ce">4   Discard expired entries before reading.</text>
+    <text x="905" y="207" text-anchor="end" font-size="15" fill="#82f3ce">SELECTED</text>
+    <text x="53" y="240" fill="#92a9c2">5</text>
+    <text x="34" y="307" font-size="20" font-weight="bold">Discard expired entries before reading.</text>
+    <text x="926" y="307" text-anchor="end" fill="#b0c9eb" font-size="17">guide/cache.md#L4</text>
+  </g>
+</svg>

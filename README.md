@@ -1,14 +1,34 @@
 # Local Knowledge Assistant
 
-Search Markdown and Python files locally and ask questions with line-level citations. A Python CLI indexes changes in SQLite FTS5. For answers, a local Ollama model selects a source span and Python reconstructs the quote from indexed text.
+**Ask a question about your Markdown or Python files and jump straight to the lines that answer it.**
 
-**Retrieval result** — On 80 answerable synthetic held-out questions, local embeddings found the expected passage in the top three for 80 questions and FTS5 for 52. Embeddings also returned candidates for all 20 unanswerable questions. The evaluation CLI compares both engines. Search and ask retain FTS5 pending abstention testing.
+[Try it locally](#run-the-offline-demo) · [Follow one answer](docs/walkthrough.md) · [Explore the results](docs/evaluation.md#results-and-decision) · [Check privacy settings](docs/security.md)
 
-[Measured results](docs/evaluation.md#results-and-decision) · [Reproduction guide](docs/development.md) · [Security review](docs/security.md)
+When I ask how something works in a codebase, I usually want to open the file and check for myself. So I gave the local model a small job. It picks a few lines from the search results, and Python reads the actual words from the index. The answer comes with a file path and line numbers.
+
+[![A cache question leads to guide/cache.md, line 4, which says “Discard expired entries before reading.”](docs/media/citation.svg)](tests/fixtures/guide/cache.md#L4)
+
+That’s a visual summary of a [real CLI run](docs/development.md#m4-reproduction-record). You can [check the quote](tests/fixtures/guide/cache.md#L4) or [see the JSON](#ask-with-windows-ollama).
+
+## What did keyword search miss?
+
+One question in my test set asks **“Who can hold my bags once I leave the room?”** The [hotel guide](eval/v1/corpus/hotel.md#L4) says “Leave suitcases with the concierge after departure.”
+
+SQLite’s full-text search looks for every remaining query term. It missed that passage. A local embedding model put it first.
+
+| SQLite FTS5 | Local embeddings | Difference |
+| --- | --- | --- |
+| **52 of 80** found | **80 of 80** found | **28 more questions** with evidence in the top three |
+
+![Top-three retrieval on 80 synthetic questions. Embeddings recovered all 20 paraphrases and 8 Python cases that FTS5 missed. The engines tied on the other 52 questions.](docs/media/retrieval.svg)
+
+**So why does the CLI still use FTS5?** I also asked 20 questions the documents couldn’t answer. Embeddings returned something for every one of them. Today, when FTS5 finds nothing, the CLI can skip the model call and say `not found`. Before switching, I want to test when the assistant should decline to answer.
+
+These are retrieval results on a small synthetic corpus. A passage in the top three doesn’t tell us whether the final answer is correct. The [case walkthrough](docs/walkthrough.md#when-the-guide-has-no-answer) shows the difference. The [full report](docs/evaluation.md) includes latency, misses and the frozen evaluation criteria.
 
 ## Run the offline demo
 
-Start in a fresh checkout containing [the evaluation freeze](eval/freeze.json). Use Ubuntu or WSL with Git, uv, Python 3.12+ and SQLite FTS5. The first sync needs package access or a populated uv cache. The demo uses synthetic inputs and needs no model.
+From the repository root on Ubuntu or WSL, use Git, uv, Python 3.12+ and SQLite FTS5. The first sync needs package access or a populated uv cache. You can try both searches without installing a model.
 
 ```bash
 umask 077
@@ -20,27 +40,27 @@ uv run lka index tests/fixtures
 echo 'unicorns' | uv run lka ask -
 ```
 
-| Step | Observed output |
+| Step | What you should see |
 | --- | --- |
-| First index | 4 changed, 0 unchanged, 0 removed, 8 passages |
-| Markdown search | One hit in [guide/cache.md, lines 3–5](tests/fixtures/guide/cache.md#L3-L5) |
-| Python search | One hit in [store.py, lines 4–8](tests/fixtures/store.py#L4-L8) |
-| Repeat index | 0 changed, 4 unchanged, 0 removed, 8 passages |
+| First index | 4 changed files, 8 passages |
+| Markdown search | [guide/cache.md, lines 3–5](tests/fixtures/guide/cache.md#L3-L5) |
+| Python search | [store.py, lines 4–8](tests/fixtures/store.py#L4-L8) |
+| Repeat index | 4 unchanged files, still 8 passages |
 | Missing evidence | `{"answer":"not found","citations":[],"abstained":true,"model":null}` |
 
-The syntax warning for `broken.py` demonstrates whole-file fallback. Results include passage hashes and Git provenance when available. Run indexing again after edits. Use a distinct database per root, for example `uv run lka --db indexes/other.sqlite index PATH`. Pass the same `--db` before search or ask.
+The warning about `broken.py` is intentional. When Python can’t parse a file, the indexer keeps it searchable as one passage.
 
-The default index at `indexes/lka.sqlite` contains plaintext. The shell setting above restricts newly created files in that shell. [Check existing permissions](docs/security.md#local-storage) before indexing private documents.
+**Using your own files?** The default index at `indexes/lka.sqlite` stores plaintext. [Check existing permissions](docs/security.md#local-storage) first. Use a separate database for each root, for example `uv run lka --db indexes/other.sqlite index PATH`. Pass the same `--db` before `search` or `ask`, and rerun indexing after edits.
 
 ## Ask with Windows Ollama
 
-Enable WSL interop and start Windows Ollama with local `qwen3.5:9b` installed. After indexing the fixtures, run
+With WSL interop enabled and `qwen3.5:9b` installed in Windows Ollama, run this after indexing the fixtures.
 
 ```bash
 uv run lka ask "How does cache invalidation work?"
 ```
 
-The live run returned the following fields, abbreviated to show the citation.
+Here’s the answer from one local run, with the metadata shortened for readability.
 
 ```json
 {
@@ -50,16 +70,27 @@ The live run returned the following fields, abbreviated to show the citation.
 }
 ```
 
-Check the [original line](tests/fixtures/guide/cache.md#L4). Model selection can vary. Use `uv run lka ask -` with standard input for sensitive questions. A provider failure or invalid citation returns a null answer, an error code and exit status 1.
+Selections can vary. Use `uv run lka ask -` to read a private question from standard input. If the provider fails or the citation falls outside the supplied lines, the CLI returns a null answer, an error code and exit status 1.
 
-## Architecture and trade-offs
+## Under the hood
 
-1. **Index** — Filter paths and file types, hash source bytes and split Markdown at headings and Python at top-level definitions. Apply modifications and removals in a SQLite transaction. Git metadata distinguishes matching committed files from local edits.
-2. **Retrieve** — Search joins quoted terms with AND and ranks by BM25. Ask first removes common question words, then supplies up to three passages within a 4,000-byte budget. Strict matching is fast and misses paraphrases.
-3. **Answer** — Windows curl sends evidence to loopback Ollama. The model selects a contiguous range or abstains. The CLI rejects unknown labels and unseen lines. Valid excerpts can still be irrelevant, malicious or stale.
-4. **Evaluate** — A separate temporary index compares the ask baseline with exact cosine search over local 768-dimensional vectors. Held-out warm p95 was 0.39 ms for FTS5 and 109.02 ms for embeddings. Scanning every vector is practical for this 192-passage experiment. Larger corpora remain untested.
+```mermaid
+flowchart LR
+    files["Markdown and Python"] --> index["Split by heading or definition"]
+    index --> db[("SQLite FTS5")]
+    question["Question"] --> rank["Rank with BM25"]
+    db --> rank
+    rank -->|No evidence| stop["Not found"]
+    rank -->|Up to 3 passages| select["Ollama selects lines"]
+    select --> check["Python validates the range"]
+    check -->|Valid| quote["Quote and citation"]
+    check -->|Invalid| error["Error"]
+    select -->|Declines| stop
+```
 
-## Verify the delivery
+The [walkthrough](docs/walkthrough.md) links each step to the implementation. The [evaluation CLI](src/local_knowledge_assistant/evaluation.py) uses a separate temporary index to compare FTS5 with local embeddings.
+
+## Verify the results
 
 ```bash
 uv run pytest -q
@@ -68,6 +99,4 @@ uv run ruff format --check .
 uv run lka evaluate dev --baseline-only > /tmp/lka-base.json
 ```
 
-The development baseline scored 65% Recall@3. The [full benchmark instructions](docs/development.md#m3-evaluation) specify the pinned environment and local embedding model. The [protocol](docs/evaluation.md) explains the frozen splits, thresholds, failure cases and limitations. No answer-quality benchmark has been run.
-
-See the [technical specification](docs/project.md), [handoff](docs/status.md) and [repository instructions](AGENTS.md).
+The offline development baseline reached 65% Recall@3. For the full comparison, see the [pinned setup](docs/development.md#m3-evaluation), [held-out measurements](eval/results/held.json) and [dataset manifest](eval/v1/manifest.json).
