@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/local_knowledge_assistant/
+!src/local_knowledge_assistant/*.py
+!eval/
+!eval/lexical/
+!eval/lexical/corpus/
+!eval/lexical/corpus/**
+**/__pycache__
