@@ -1,0 +1,9 @@
+event: retrieved
+data: {"count": 1, "request_id": "343f79297b644811aa2d6b59b2579aa8"}
+
+event: delta
+data: {"text": "Discard expired entries before reading."}
+
+event: result
+data: {"answer": "Discard expired entries before reading.", "citations": [{"id": "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1", "path": "guide/cache.md", "digest": "9fb7c12db6a7ddb33abda6032e1e41634243cac5799f23e2f702b9be652236d1", "revision": "840007a8bf616e47727746f6ffad223b4aecbf6d", "dirty": 0, "committed": 1, "start": 4, "end": 4}], "abstained": false, "retrieved": ["guide/cache.md"], "usage": {"backend": "lexical", "model": null, "provider_usd": 0, "first_token_ms": null, "prompt_eval_count": null, "eval_count": null}, "request_id": "343f79297b644811aa2d6b59b2579aa8", "latency_ms": 34.656}
+

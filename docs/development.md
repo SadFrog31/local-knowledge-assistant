@@ -15,7 +15,7 @@ Direct loopback HTTP is now the default.
 
 ## Verified setup
 
-Ubuntu 24.04.4 on WSL2, Python 3.12.3, SQLite 3.45.1 with FTS5, Git 2.43.0 and uv 0.11.29. The package uses the Python standard library at runtime and POSIX directory descriptors for discovery. Run from the repository root with uv installed.
+Ubuntu 24.04.4 on WSL2, Python 3.12.3, SQLite 3.45.1 with FTS5, Git 2.43.0 and uv 0.11.29. The CLI uses POSIX directory descriptors for discovery. The application adds FastAPI, Uvicorn and HTTPX from the lock file. Run from the repository root with uv installed.
 
 ```bash
 uv sync --locked
@@ -119,3 +119,12 @@ lint, format, tests and byte comparisons. For a raw search use
 a fresh path, then `.venv/bin/lka --db /tmp/lexical.sqlite search --operator OR "ledger export format"`.
 Run `.venv/bin/python -m local_knowledge_assistant.lexical "$(mktemp -d)" --time`
 for both modes and descriptive latency. See the [rules](../eval/lexical/protocol.md).
+
+## Application v1 verification
+
+Use Python 3.12 and `uv sync --locked`. Run `bash verify.sh` for lint,
+tests and the original replay checks. Validate Compose with
+`docker compose config --quiet`. For a live container, use
+`docker compose up --build --wait` and `python3 scripts/smoke_api.py`.
+See [the evaluation report](../eval/application-v1/README.md) for the
+separate public dataset and in-process timing conditions.

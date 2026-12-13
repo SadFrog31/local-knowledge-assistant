@@ -44,3 +44,6 @@ Thumbs.db
 *.sqlite3-wal
 *.sqlite3-shm
 *.db-journal
+
+# Local copies of public evaluation data
+dev-v2.0.json

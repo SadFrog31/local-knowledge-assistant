@@ -1,0 +1,57 @@
+# Local API
+
+## Start the demo
+
+On Linux with Docker Compose v2 and host networking available, run `docker compose up --build` at the repository root. The build downloads base images and locked packages. The container runs as an unprivileged user, indexes the bundled synthetic files into temporary storage and binds only to 127.0.0.1 port 8000. Linux host networking lets an optional local Ollama daemon stay on loopback. Docker Desktop may need host networking enabled. The native commands below also work from WSL. Stop with `docker compose down`.
+
+```bash
+python3 scripts/smoke_api.py
+curl -sS http://127.0.0.1:8000/ready
+curl -N http://127.0.0.1:8000/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Discard expired entries","stream":true}'
+```
+
+The smoke check expects the bundled corpus and lexical mode. See the [captured response](../eval/application-v1/demo.sse) and [line 4](../eval/lexical/corpus/guide/cache.md#L4). The lexical selector scores distinct query words in individual lines. It ignores Markdown headings and requires at least half the non-stop words. AND is the default search operator. The evaluation explicitly requests OR.
+
+## Run on your own machine
+
+```bash
+umask 077
+uv sync --locked
+source .venv/bin/activate
+export LKA_DB="$(mktemp -d)/demo.sqlite"
+lka --db "$LKA_DB" index eval/lexical/corpus
+uvicorn local_knowledge_assistant.api:app --host 127.0.0.1 --no-access-log --no-proxy-headers
+```
+
+To explore real documents, first [download the public data](../eval/application-v1/README.md#repeat-the-evaluation). Substitute the following for the index command above before starting the server. Only the five development documents are exposed. The evaluation runner keeps the holdout isolated.
+
+```bash
+python scripts/prepare_squad.py data/squad.json data/reading
+lka --db "$LKA_DB" index data/reading
+```
+
+Choose a fresh path for each index. Only index material you can share with other local users. The API has no authentication. Do not expose it on a public interface. Responses can contain document paths and source text. Treat them as untrusted text, never as executable markup.
+
+## Local Ollama
+
+The server defaults to `LKA_BACKEND=lexical`. For model selection use a trusted, isolated local Ollama daemon with cloud features disabled and `qwen3.5:9b` already installed. Set `LKA_BACKEND=ollama` before Compose or Uvicorn startup. The model check requires local GGUF metadata and rejects remote markers. It cannot prove daemon isolation or pin the mutable tag. It never requests a pull or silently switches backends.
+
+For Windows Ollama use native Uvicorn from WSL with `LKA_OLLAMA_TRANSPORT=wsl`. Windows interop and Windows curl must be available. The Linux container uses direct HTTP. Both transports use fixed loopback destinations.
+
+## Request contract
+
+- `GET /health` checks the HTTP process. `GET /ready` probes the search index and, in model mode, inspects model availability. `GET /openapi.json` returns the generated schema.
+- `POST /ask` takes a JSON object with `question`, optional `operator` (AND or OR) and optional boolean `stream`. Extra fields are rejected. The request limit is 4,096 bytes and the question limit is 512 UTF-8 bytes. The evidence budget is 4,000 bytes across at most three passages.
+- JSON results include the quote, citations, retrieved paths, abstention flag, request ID, latency and usage. With insufficient evidence the answer is null and `abstained` is true. An error is a separate outcome.
+- With `stream` enabled, Server-Sent Events begin with `retrieved`. The first nonempty model content produces a `model_started` timing event. Only after the entire selection passes validation does the server send `delta` events containing quoted text. The final `result` repeats the complete answer. Never concatenate it with the deltas. Raw model tokens stay private. First-token timing measures upstream selection, not first visible quote.
+- Before a stream starts, errors use HTTP status codes. After streaming starts, a terminal `error` event carries the status and code. Reject an interrupted stream without a terminal result. Codes include 408 for a slow upload, 413 for a large body, 415 for media type, 422 for invalid JSON or fields, 429 for saturation, 502 for bad provider data, 503 for unavailable dependencies and 504 for timeouts.
+- `LKA_CAPACITY` defaults to four concurrent requests per process. `LKA_TIMEOUT` defaults to 120 seconds. Admission slots cover the response stream. Cancellation releases the slot but cannot guarantee that a provider or a SQLite worker thread has stopped.
+- Structured request logs include IDs, outcome, duration and model usage when reported. They omit questions, document text and raw upstream errors. The model-free backend records null token counts. The local provider fee is zero and excludes hardware costs.
+
+## Checks
+
+`bash verify.sh` exercises the application and replays frozen retrieval evidence. API tests include adversarial documents, injected citation IDs and malformed model outputs. They test validation with a simulated provider. A malicious instruction can still influence the model to select a valid but misleading line.
+
+For a load test against the running demo use `python -m local_knowledge_assistant.load --requests 200 --concurrency 4`. Start with lexical mode. Running this against a model-backed service consumes local compute. Inspect status counts and timeouts together with the separate latency distributions for all requests and for successful ones.

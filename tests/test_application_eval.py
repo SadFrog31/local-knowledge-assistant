@@ -78,3 +78,18 @@ def test_load_counts_rejections():
     report = asyncio.run(run())
     assert report["error_rate"] == 1 and report["statuses"] == {"429": 12}
     assert report["success_latency_ms"]["p95"] is None
+
+
+@pytest.mark.parametrize("split", ["dev", "held"])
+def test_saved_application_results(split):
+    import json
+    from pathlib import Path
+
+    report = json.loads(Path(f"eval/application-v1/{split}.json").read_text())
+    rows = report["rows"]
+    assert report["dataset_sha256"] == bench.DIGEST
+    assert report["backend"] == "lexical"
+    assert len({r["id"] for r in rows}) == len(rows) == (10 if split == "dev" else 60)
+    assert sum(r["answerable"] for r in rows) == len(rows) // 2
+    assert all(not r["supported"] or (r["intact"] and r["answerable"]) for r in rows)
+    assert bench.summarize(rows) == report["summary"]

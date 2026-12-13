@@ -21,3 +21,12 @@ Inspect an existing default database with `stat -c '%a %n' indexes indexes/lka.s
 | Evaluation | Synthetic files, pinned checksums, isolated temporary databases and split validation. | Checksums detect drift against a trusted freeze. They do not authenticate a modified checkout. |
 
 Run `uv run pytest -q` for offline regression checks. Tests cover symlinks, exclusions, injection with a fabricated citation, remote model rejection, malformed responses, embedding transport failure and restricted index creation. No external vulnerability scan or dependency advisory audit was performed.
+
+## Application boundary
+
+The [API](api.md) is intended for a trusted local user. Compose binds to
+IPv4 loopback on a Linux host network. There is no authentication.
+Keep the index private and the service off shared interfaces. Requests
+cannot select files or an upstream URL. The service validates citation
+ranges before streaming text. This does not detect every misleading
+source passage or injected instruction. See [the adversarial cases](../tests/test_api.py).

@@ -1,20 +1,17 @@
-# Portability and reading room evaluation
+# Application v1
 
-Direct loopback HTTP is the default. Set `LKA_OLLAMA_TRANSPORT=wsl`
-for Windows curl. Index results count skips by reason. Relative paths
-are opt-in with `--show-skips`.
+The [API guide](api.md) covers Compose, WSL and native HTTP. Direct
+loopback and the lexical selector are defaults. Model mode requires
+a trusted local GGUF tag. The application keeps unvalidated model
+selection tokens out of the quote stream.
 
-The fresh synthetic suite was frozen at 1ecf448. AND found 6/12
-and OR found 11/12 in the top three. Unsupported hits rose from
-0/6 to 4/6, so keep AND. The custom gate blocked the exported pair.
-Neither local transport reached a usable Ollama instance here.
-No new embedding or answer measurements.
+Protocol 50befab precedes the SQuAD runs. On the [60-case holdout](../eval/application-v1/README.md)
+the deterministic lexical baseline produced 48 exact source quotes,
+20 supported by the reference span and file, with 8/30 correct
+abstentions. No live model or container result is claimed.
 
-Local `bash verify.sh` passed 64 tests, both Ruff checks, the original
-4e36963 exporter replay and the new report comparison. At that point, hosted CI and
-live model verification were outstanding. Use a full checkout.
-
-The project page now starts with the recorded cache citation. The
-[usage guide](usage.md) keeps the detailed examples. The earlier Phase 2
-workflow subsequently passed on GitHub. Phase 3 local verification
-reproduced the lines 3–5 search hit and passed 64 tests.
+The restricted local environment denied Docker socket access, live
+loopback and WSL interop. In-process ASGI tests and timing used
+a temporary 1 ms selector polling cap because socket wakeups were
+unavailable. The container job checks the real loopback response in CI.
+Keep v1 sealed. Use new questions for any tuning.

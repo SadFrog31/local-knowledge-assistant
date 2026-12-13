@@ -1,0 +1,2 @@
+# The final empty line terminates the last server-sent event.
+demo.sse whitespace=-blank-at-eof

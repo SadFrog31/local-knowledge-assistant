@@ -1,0 +1,19 @@
+{
+  "requests": 200,
+  "concurrency": 4,
+  "seconds": 0.2934205839992501,
+  "successful_per_second": 681.6154384060225,
+  "statuses": {
+    "200": 200
+  },
+  "error_rate": 0.0,
+  "latency_ms": {
+    "p50": 5.61,
+    "p95": 8.178
+  },
+  "success_latency_ms": {
+    "p50": 5.61,
+    "p95": 8.178
+  },
+  "transport": "ASGI in-process"
+}
