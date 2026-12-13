@@ -32,3 +32,35 @@ def test_operator(tmp_path):
     assert len(search(db, "cache encryption", "OR")) == 2
     with pytest.raises(ValueError):
         search(db, "cache", "NOT")
+
+
+def test_current_rankings_match_original(tmp_path):
+    import json
+
+    from local_knowledge_assistant.lexical import ROOT, export
+
+    export(tmp_path, tmp_path / "db")
+    for mode in ("AND", "OR"):
+        original = json.loads((ROOT / "results" / f"{mode}.json").read_text())
+        current = json.loads((tmp_path / f"{mode}.json").read_text())
+        assert current.pop("implementation")
+        assert original.pop("implementation")
+        assert current == original
+
+
+def test_v2_same_questions_for_vectors(tmp_path, monkeypatch):
+    from local_knowledge_assistant import benchmark, embeddings
+
+    calls = []
+    monkeypatch.setattr(embeddings, "verify", lambda: None)
+
+    def fake(inputs, trace):
+        calls.extend(inputs)
+        return [[1.0] + [0.0] * 767 for _ in inputs]
+
+    monkeypatch.setattr(embeddings, "embed", fake)
+    report = benchmark.run(tmp_path, vector=True)
+    suite = report["capture"]["suite"]
+    assert calls[-len(suite) :] == [embeddings.QUERY + q for q, _ in suite.values()]
+    assert report["embedding"]["rankings"].keys() == suite.keys()
+    assert report["metrics"]["vector"]["unsupported_hits"] == 6

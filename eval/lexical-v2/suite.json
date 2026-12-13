@@ -1,0 +1,74 @@
+{
+  "q01": [
+    "Where do visitors collect a locker key?",
+    "locker.md"
+  ],
+  "q02": [
+    "When do atlas requests close on Friday?",
+    "atlas.md"
+  ],
+  "q03": [
+    "Where should I return reading lamps?",
+    "lamp.md"
+  ],
+  "q04": [
+    "What does the scanner accept for payment?",
+    "scan.md"
+  ],
+  "q05": [
+    "What color tubes carry rolled maps?",
+    "map.md"
+  ],
+  "q06": [
+    "Which gloves are required for glass slides?",
+    "glove.md"
+  ],
+  "q07": [
+    "Which desk issues temporary badges?",
+    "desk.md"
+  ],
+  "q08": [
+    "How long may I keep borrowed magnifiers?",
+    "loan.md"
+  ],
+  "q09": [
+    "Do photographs of manuscripts require permission?",
+    "photo.md"
+  ],
+  "q10": [
+    "How do I reach level two by elevator?",
+    "lift.md"
+  ],
+  "q11": [
+    "Where are completed print requests collected?",
+    "print.md"
+  ],
+  "q12": [
+    "How do I reserve rare books remotely?",
+    "book.md"
+  ],
+  "q13": [
+    "How much is a lost locker key?",
+    null
+  ],
+  "q14": [
+    "Can I use the scanner on Sunday?",
+    null
+  ],
+  "q15": [
+    "Which desk accepts cash for fines?",
+    null
+  ],
+  "q16": [
+    "Who repairs the east lift?",
+    null
+  ],
+  "q17": [
+    "Are guide dogs admitted?",
+    null
+  ],
+  "q18": [
+    "Where is bicycle parking?",
+    null
+  ]
+}

@@ -1,6 +1,8 @@
-"""Windows Ollama over WSL interop. Only allow the verified local GGUF tag."""
+"""Loopback Ollama with optional Windows interop. Only allow the verified local GGUF tag."""
 
+import http.client
 import json
+import os
 import subprocess
 
 MODEL = "qwen3.5:9b"
@@ -12,8 +14,7 @@ class Failure(Exception):
     """Only fixed error codes may cross the provider boundary."""
 
 
-def request(endpoint, payload=None):
-    timeout = 120 if payload else 5
+def _wsl(endpoint, payload, timeout):
     cmd = [
         CURL,
         "-q",
@@ -24,13 +25,13 @@ def request(endpoint, payload=None):
         "--max-time",
         str(timeout),
     ]
-    if payload:
+    if payload is not None:
         cmd.extend(["-H", "Content-Type: application/json", "--data-binary", "@-"])
     try:
         result = subprocess.run(
             [*cmd, BASE + endpoint],
             check=False,
-            input=json.dumps(payload).encode() if payload else None,
+            input=json.dumps(payload).encode() if payload is not None else None,
             capture_output=True,
             timeout=timeout + 2,
         )
@@ -40,8 +41,50 @@ def request(endpoint, payload=None):
         raise Failure("transport_unavailable") from None
     if result.returncode:
         raise Failure("timeout" if result.returncode == 28 else "request_failed")
+    return result.stdout
+
+
+def _direct(endpoint, payload, timeout):
+    limit = 8 * 1024 * 1024
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
     try:
-        data = json.loads(result.stdout)
+        if payload is None:
+            conn.request("GET", "/api/" + endpoint)
+        else:
+            conn.request(
+                "POST",
+                "/api/" + endpoint,
+                json.dumps(payload).encode(),
+                {"Content-Type": "application/json"},
+            )
+        response = conn.getresponse()
+        if response.status != 200:
+            raise Failure("request_failed")
+        expected = response.length
+        if expected is not None and expected > limit:
+            raise Failure("invalid_response")
+        body = response.read(limit + 1)
+        if len(body) > limit or (expected is not None and len(body) != expected):
+            raise Failure("invalid_response")
+        return body
+    except TimeoutError:
+        raise Failure("timeout") from None
+    except OSError:
+        raise Failure("transport_unavailable") from None
+    except http.client.HTTPException:
+        raise Failure("invalid_response") from None
+    finally:
+        conn.close()
+
+
+def request(endpoint, payload=None):
+    transport = os.environ.get("LKA_OLLAMA_TRANSPORT", "direct")
+    send = {"direct": _direct, "wsl": _wsl}.get(transport)
+    if send is None:
+        raise Failure("invalid_transport")
+    raw = send(endpoint, payload, 120 if payload is not None else 5)
+    try:
+        data = json.loads(raw)
     except (ValueError, RecursionError):
         raise Failure("invalid_response") from None
     if not isinstance(data, dict):

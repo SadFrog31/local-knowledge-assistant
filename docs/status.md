@@ -1,12 +1,15 @@
-# Day 3 handoff
+# Portability and reading room evaluation
 
-Keep AND. OR gained four top-three hits and four unsupported matches on
-15 development questions. Protocol 91c7166, exporter 4e36963. Historical
-embedding evidence uses 181b32a and was untouched.
+Direct loopback HTTP is the default. Set `LKA_OLLAMA_TRANSPORT=wsl`
+for Windows curl. Index results count skips by reason. Relative paths
+are opt-in with `--show-skips`.
 
-At 7dfe5a9 a fresh local clone passed uv sync --offline --locked and
-bash verify.sh with Python 3.12.3, both Ruff checks, 52 tests and
-byte-identical AND and OR exports. The two-minute demo reproduced the
-gate BLOCK. No hosted CI or model runs. Use a fresh private path for
-plaintext indexes. Next publish the review branch if authorized and preserve
-the pinned exporter commit when merging.
+The fresh synthetic suite was frozen at 1ecf448. AND found 6/12
+and OR found 11/12 in the top three. Unsupported hits rose from
+0/6 to 4/6, so keep AND. The custom gate blocked the exported pair.
+Neither local transport reached a usable Ollama instance here.
+No new embedding or answer measurements.
+
+Local `bash verify.sh` passed 64 tests, both Ruff checks, the original
+4e36963 exporter replay and the new report comparison. Hosted CI and
+live model verification remain outstanding. Use a full checkout.

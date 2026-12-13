@@ -1,5 +1,18 @@
 # Development environment
 
+## Current verification
+
+Use a full Git checkout for `bash verify.sh`. It extracts the source from
+4e36963 into a temporary directory to check the original lexical JSON
+byte for byte. Current code must reproduce its rankings and all headers
+except the source digest. The new benchmark has its own frozen inputs and
+exact report check. For the historical embedding study use the original
+source at 181b32a. Current source deliberately fails its held-run hash check.
+
+The Windows transport notes below describe `LKA_OLLAMA_TRANSPORT=wsl`.
+Direct loopback HTTP is now the default.
+
+
 ## Verified setup
 
 Ubuntu 24.04.4 on WSL2, Python 3.12.3, SQLite 3.45.1 with FTS5, Git 2.43.0 and uv 0.11.29. The package uses the Python standard library at runtime and POSIX directory descriptors for discovery. Run from the repository root with uv installed.
