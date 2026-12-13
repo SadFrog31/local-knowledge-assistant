@@ -39,11 +39,11 @@ STOP = {
 }
 
 
-def candidates(db, question):
+def candidates(db, question, operator="AND"):
     words = [w for w in re.findall(r"\w+", question) if w.casefold() not in STOP]
     if not words:
         return []
-    return search(db, " ".join(words))
+    return search(db, " ".join(words), operator)
 
 
 def select(db, question):

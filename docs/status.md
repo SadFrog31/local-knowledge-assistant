@@ -1,7 +1,12 @@
-# Session handoff
+# Day 3 handoff
 
-The indexer now handles form feeds and leading whitespace before top-level decorators. The regression checks the original line range and text. All 47 offline tests passed with the virtual environment on PATH. Both Ruff checks passed.
+Keep AND. OR gained four top-three hits and four unsupported matches on
+15 development questions. Protocol 91c7166, exporter 4e36963. Historical
+embedding evidence uses 181b32a and was untouched.
 
-The v1 freeze still identifies the historical source at 181b32a. Use that revision to inspect the original comparison. The current chunker differs, so the held configuration guard should reject it. No frozen file was updated and no held study was repeated. Saved ranks still give FTS5 52/80 and embeddings 80/80 at three.
-
-Use umask 077 for plaintext indexes and check existing permissions. Search and ask retain FTS5. Evaluate abstention on fresh cases before integrating embeddings.
+At 7dfe5a9 a fresh local clone passed uv sync --offline --locked and
+bash verify.sh with Python 3.12.3, both Ruff checks, 52 tests and
+byte-identical AND and OR exports. The two-minute demo reproduced the
+gate BLOCK. No hosted CI or model runs. Use a fresh private path for
+plaintext indexes. Next publish the review branch if authorized and preserve
+the pinned exporter commit when merging.

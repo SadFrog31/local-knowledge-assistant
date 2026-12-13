@@ -97,3 +97,12 @@ A separate live check in the isolated export used `uv run --offline lka ask "How
 ## Decorator regression
 
 Run `uv run --offline --locked pytest -q` with a warm cache. The form-feed case in tests/test_index.py verifies that a valid decorated definition remains searchable with its original physical line numbers. The v1 source hashes belong to 181b32a. Keep the freeze intact when checking the updated indexer.
+
+## Lexical development replay
+
+From the repository root after locked setup, run `bash verify.sh` for
+lint, format, tests and byte comparisons. For a raw search use
+`.venv/bin/lka --db /tmp/lexical.sqlite index eval/lexical/corpus` with
+a fresh path, then `.venv/bin/lka --db /tmp/lexical.sqlite search --operator OR "ledger export format"`.
+Run `.venv/bin/python -m local_knowledge_assistant.lexical "$(mktemp -d)" --time`
+for both modes and descriptive latency. See the [rules](../eval/lexical/protocol.md).

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "input": "5408f438bc4cc132840e2fbae42901ce9949d5bb2ea0ca4606394c78fd4d685a",
+  "corpus": "bc95a43ab5d48d1160d2d8881669c29305348117f7eb035b473ae7640884023b",
+  "implementation": "52376175fc066c003b984e120814a4e721abf445aed18c93cada4f005120e018",
+  "config": [
+    "answer.candidates",
+    "fts5",
+    "bm25",
+    "score,path,start,id",
+    10
+  ],
+  "mode": "AND",
+  "observations": {
+    "refresh": [
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ]
+    ],
+    "literal": [
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ]
+    ],
+    "class": [],
+    "capacity": [],
+    "expiry": [
+      [
+        "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1",
+        "guide/cache.md:3-5"
+      ]
+    ],
+    "restart": [
+      [
+        "bbb5d60555fd39b15c03084acbd4218e2d678fe9025bc74db328727e076672fa",
+        "notes.md:1-1"
+      ]
+    ],
+    "rotate": [
+      [
+        "b5d59c6d163b35325322d10eba9f1ed010fcee460aa479c398b4df1c8b67af8c",
+        "operations.md:1-3"
+      ]
+    ],
+    "restore": [],
+    "format": [],
+    "maintenance": [
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ]
+    ],
+    "encryption": [],
+    "interval": [],
+    "permission": [],
+    "region": [],
+    "unrelated": []
+  }
+}
