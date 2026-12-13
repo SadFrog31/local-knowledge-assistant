@@ -24,6 +24,7 @@ def test_offline_demo(tmp_path):
         "unchanged": 0,
         "removed": 0,
         "passages": 8,
+        "skipped": {"extension": 1, "sensitive_name": 1},
     }
     for query, path, start, end in [
         ("cache invalidation", "guide/cache.md", 3, 5),
@@ -36,6 +37,7 @@ def test_offline_demo(tmp_path):
         "unchanged": 4,
         "removed": 0,
         "passages": 8,
+        "skipped": {"extension": 1, "sensitive_name": 1},
     }
     assert run("ask", "-", stdin="unicorns\n") == {
         "answer": "not found",
@@ -102,6 +104,7 @@ def test_embedding_transport(monkeypatch):
         assert json.loads(kwargs["input"])["input"] == ["synthetic marker"]
         return subprocess.CompletedProcess(command, 22, b"synthetic marker")
 
+    monkeypatch.setenv("LKA_OLLAMA_TRANSPORT", "wsl")
     monkeypatch.setattr(ollama.subprocess, "run", send)
     trace = {}
     with pytest.raises(ollama.Failure, match="request_failed"):

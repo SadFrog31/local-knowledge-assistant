@@ -26,7 +26,26 @@ Question → shared tokenizer → FTS5 AND / OR → BM25 top ten → paired JSON
 
 Use `lka search --operator OR "ledger export format"` with the development
 index. [Check the lines](eval/lexical/corpus/operations.md#L10-L11).
-The [offline checks](docs/development.md) regenerate the pair byte for byte.
+The [offline checks](docs/development.md) regenerate the historical pair
+from pinned source and compare current rankings separately. The current
+exporter has a different implementation digest.
+
+### Fresh comparison on reading room questions
+
+I froze [18 new synthetic development questions](eval/lexical-v2/protocol.md)
+before measuring either operator. [Saved rankings](eval/lexical-v2/report.json)
+show the same trade-off on this small corpus.
+
+| Search | Top-three hits | MRR@10 | Unsupported with hits |
+| --- | ---: | ---: | ---: |
+| AND | 6/12 | 0.500 | 0/6 |
+| OR | 11/12 | 0.917 | 4/6 |
+
+Run `.venv/bin/python -m local_knowledge_assistant.benchmark` from the
+repository root. Add `--capture` for the release gate’s custom ranking
+input. Use `--embeddings` for a separate three-way run with the pinned
+local Nomic model. No embedding score is available for this suite.
+
 
 ## Local answers and the earlier embedding study
 
@@ -38,15 +57,15 @@ When I ask how something works in a codebase, I usually want to open the file an
 
 [![A cache question leads to guide/cache.md, line 4, which says “Discard expired entries before reading.”](docs/media/citation.svg)](tests/fixtures/guide/cache.md#L4)
 
-That’s a visual summary of a [real CLI run](docs/development.md#m4-reproduction-record). You can [check the quote](tests/fixtures/guide/cache.md#L4) or [see the JSON](#ask-with-windows-ollama).
+That’s a visual summary of a [real CLI run](docs/development.md#m4-reproduction-record). You can [check the quote](tests/fixtures/guide/cache.md#L4) or [see the JSON](#ask-with-local-ollama).
 
 ## What did keyword search miss?
 
 One question in my test set asks **“Who can hold my bags once I leave the room?”** The [hotel guide](eval/v1/corpus/hotel.md#L4) says “Leave suitcases with the concierge after departure.”
 
-SQLite’s full-text search looks for every remaining query term. It missed that passage. A local embedding model put it first.
+In this earlier experiment, SQLite FTS5 required every remaining query term (AND). The 28-hit gain is relative to that strict baseline. OR was never measured on these 80 questions. It missed that passage. A local embedding model put it first.
 
-| SQLite FTS5 | Local embeddings | Difference |
+| SQLite FTS5 (strict AND) | Local embeddings | Difference |
 | --- | --- | --- |
 | **52 of 80** found | **80 of 80** found | **28 more questions** with evidence in the top three |
 
@@ -82,9 +101,18 @@ The warning about `broken.py` is intentional. When Python can’t parse a file, 
 
 **Using your own files?** The default index at `indexes/lka.sqlite` stores plaintext. [Check existing permissions](docs/security.md#local-storage) first. Use a separate database for each root, for example `uv run lka --db indexes/other.sqlite index PATH`. Pass the same `--db` before `search` or `ask`, and rerun indexing after edits.
 
-## Ask with Windows Ollama
+Indexing reports skipped entry counts by reason. Add `--show-skips` after
+`index` to include relative paths. A skipped directory counts once.
+Helper modules such as `token_utils.py` are searchable. Review inputs
+before indexing because filename filters cannot identify every secret.
 
-With WSL interop enabled and `qwen3.5:9b` installed in Windows Ollama, run this after indexing the fixtures.
+## Ask with local Ollama
+
+With `qwen3.5:9b` installed locally, run this after indexing the fixtures.
+The default transport connects directly to 127.0.0.1 port 11434. Set
+`LKA_OLLAMA_TRANSPORT=wsl` to use Windows curl from WSL for chat and
+embeddings. There is no automatic fallback. The example below was
+recorded using Windows Ollama.
 
 ```bash
 uv run lka ask "How does cache invalidation work?"

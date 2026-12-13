@@ -40,6 +40,7 @@ def fake(monkeypatch, choice):
             ),
         ]
     )
+    monkeypatch.setenv("LKA_OLLAMA_TRANSPORT", "wsl")
     monkeypatch.setattr(ollama.subprocess, "run", run)
     return run
 
@@ -132,6 +133,7 @@ def test_injection(tmp_path, monkeypatch):
 )
 def test_failure(db, monkeypatch, reply, error):
     run = Mock(side_effect=[reply])
+    monkeypatch.setenv("LKA_OLLAMA_TRANSPORT", "wsl")
     monkeypatch.setattr(ollama.subprocess, "run", run)
     result = ask(db, QUESTION)
     assert result["model"]["error"] == error
@@ -174,6 +176,7 @@ def test_invalid_chat(db, monkeypatch):
             ),
         ]
     )
+    monkeypatch.setenv("LKA_OLLAMA_TRANSPORT", "wsl")
     monkeypatch.setattr(ollama.subprocess, "run", run)
     result = ask(db, QUESTION)
     assert result["model"]["error"] == "invalid_response"

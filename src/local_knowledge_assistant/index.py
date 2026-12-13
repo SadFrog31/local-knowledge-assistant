@@ -50,7 +50,7 @@ def matches_commit(root, path, raw, commit):
     return hashlib.new(algorithm, blob).hexdigest() == oid.decode()
 
 
-def index(root, db):
+def index(root, db, *, on_skip=None):
     if any(part.is_symlink() for part in (root, *root.parents)) or not root.is_dir():
         raise ValueError("Expected a directory, not a symlink")
     root = root.resolve(strict=True)
@@ -78,7 +78,7 @@ def index(root, db):
         if version == 0:
             conn.execute("PRAGMA user_version=1")
         changed = unchanged = 0
-        for path, raw in sources(root):
+        for path, raw in sources(root, on_skip):
             digest = hashlib.sha256(raw).hexdigest()
             committed = matches_commit(root, path, raw, commit)
             old_digest = previous.pop(path, None)
