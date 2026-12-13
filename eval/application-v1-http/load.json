@@ -1,0 +1,19 @@
+{
+  "requests": 200,
+  "concurrency": 4,
+  "seconds": 0.3211823699998604,
+  "successful_per_second": 622.6991848901512,
+  "statuses": {
+    "200": 200
+  },
+  "error_rate": 0.0,
+  "latency_ms": {
+    "p50": 6.37,
+    "p95": 9.034
+  },
+  "success_latency_ms": {
+    "p50": 6.37,
+    "p95": 9.034
+  },
+  "transport": "HTTP loopback"
+}

@@ -24,9 +24,9 @@ The [recorded response](eval/application-v1/demo.sse) quotes [line 4](eval/lexic
 
 ## Results
 
-**An accurate quote can still be a poor answer.** On [60 independently written SQuAD questions](eval/application-v1/README.md), the lexical selector returned 48 quotes. All 48 matched the cited lines, but only 20 contained a reference answer in the labeled document. It abstained on 8 of 30 unanswerable questions.
+**Qwen found more supported quotes but never abstained.** On the same [60 SQuAD questions](eval/application-v1-ollama/README.md), local Qwen 3.5 9B raised supported quotes from 20/48 to 27/60 and mean token F1 from 0.182 to 0.230. Correct abstentions fell from 8/30 to 0/30. I kept the lexical default under the [predeclared criteria](eval/application-v1/protocol.md).
 
-The [in-process load test](eval/application-v1/load.json) completed 200 requests at concurrency four with zero errors and an 8.18 ms p95. This measures a small lexical demo without a network or LLM.
+The [Docker demo over loopback HTTP](eval/application-v1-http/README.md) completed 200 requests at concurrency four with zero errors and **9.03 ms p95 latency**. This short run used three repeated queries and the lexical selector. [In-process measurements](eval/application-v1/load.json) are separate.
 
 **AND remains the default.** On [18 fresh synthetic questions](eval/lexical-v2/report.json), switching to OR raised top-three hits from **6/12 to 11/12**. It also returned passages for **4/6 unsupported questions**, up from zero. The [earlier 15-question comparison](eval/lexical/report.md) showed the same trade-off.
 
@@ -34,7 +34,7 @@ Run `python -m local_knowledge_assistant.benchmark` in the activated environment
 
 ## Limits
 
-The application evaluation used OR retrieval and a deterministic line selector. [Token F1 was 0.182](eval/application-v1/held.json) on answerable questions. Whole sentences rarely match short gold spans exactly. A live Ollama comparison is still outstanding. Use this service on a trusted local machine.
+Both selectors used OR retrieval in the application evaluation. Every quote matched its source lines, but neither selector produced an exact answer match on the 30 answerable questions. Whole sentences often contain extra words. Use this service on a trusted local machine.
 
 The [earlier embedding study](docs/evaluation.md) found relevant passages for 80/80 answerable questions versus 52/80 for strict AND. That study did not test OR. Embeddings also returned matches for all 20 unsupported questions. These scores measure retrieval alone.
 
