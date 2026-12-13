@@ -99,7 +99,7 @@ The last two commands reproduce the report export and overwrite the checked-in m
 
 ## M4 reproduction record
 
-Follow the [README demo](../README.md#run-the-offline-demo) from a checkout containing the M3 and M4 files. Run in the Linux filesystem with a fresh virtual environment and empty index directory. Use `umask 077` first. The [security review](security.md) covers existing databases. For cached offline installation we verified `uv sync --offline --locked` and also ran the README sequence with `UV_OFFLINE=1` and a populated uv cache. No model is needed for the offline tests.
+Follow the [README demo](usage.md#run-the-offline-demo) from a checkout containing the M3 and M4 files. Run in the Linux filesystem with a fresh virtual environment and empty index directory. Use `umask 077` first. The [security review](security.md) covers existing databases. For cached offline installation we verified `uv sync --offline --locked` and also ran the README sequence with `UV_OFFLINE=1` and a populated uv cache. No model is needed for the offline tests.
 
 At verification time HEAD was M2, `55f848458fb6e2930f81cda968ae7056a9a46d3a`. A clean local clone verified fixture indexing and Markdown search with dirty=0 and committed=1. The fixture tree was `6cb26905efbe96e143f3b1b67273ef5096da68fd`. The current delivery also included pending files, so we exported them through a temporary Git index using `git checkout-index` into an empty directory without .git, .venv or indexes. Git fields in that export were null. A clone of M2 alone cannot reproduce M3 or M4.
 

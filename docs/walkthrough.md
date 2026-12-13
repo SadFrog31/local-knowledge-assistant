@@ -1,8 +1,8 @@
 # What happens between a question and a quote?
 
-[Back to the README](../README.md) · [Run the demo](../README.md#run-the-offline-demo) · [Read the evaluation](evaluation.md)
+[Back to the README](../README.md) · [Run the demo](usage.md#run-the-offline-demo) · [Read the evaluation](evaluation.md)
 
-Try the cache example with two commands. The first shows what the search engine found. The second shows what the model chose to quote. Run them after indexing the fixtures, with Windows Ollama available for the second command.
+Try the cache example with two commands. The first shows what the search engine found. The second shows what the model chose to quote. Run them after indexing the fixtures, with local Ollama available for the second command. For Windows Ollama from WSL, set `LKA_OLLAMA_TRANSPORT=wsl`.
 
 ```bash
 uv run lka search "cache invalidation"

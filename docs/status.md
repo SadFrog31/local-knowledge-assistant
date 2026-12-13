@@ -11,5 +11,10 @@ Neither local transport reached a usable Ollama instance here.
 No new embedding or answer measurements.
 
 Local `bash verify.sh` passed 64 tests, both Ruff checks, the original
-4e36963 exporter replay and the new report comparison. Hosted CI and
-live model verification remain outstanding. Use a full checkout.
+4e36963 exporter replay and the new report comparison. At that point, hosted CI and
+live model verification were outstanding. Use a full checkout.
+
+The project page now starts with the recorded cache citation. The
+[usage guide](usage.md) keeps the detailed examples. The earlier Phase 2
+workflow subsequently passed on GitHub. Phase 3 local verification
+reproduced the lines 3–5 search hit and passed 64 tests.
