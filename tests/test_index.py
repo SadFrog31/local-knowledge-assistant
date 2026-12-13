@@ -228,3 +228,13 @@ def test_cli_result(corpus):
             "limit": 10,
         }
         assert len(result["hits"]) == int(term == "snapshots")
+
+
+def test_form_feed_before_decorator(corpus):
+    root, db = corpus
+    source = "prefix = 1\n \f@staticmethod\ndef decorated(): pass\n"
+    (root / "form.py").write_text(source)
+    index(root, db)
+    hit = search(db, "decorated")[0]
+    assert (hit["start"], hit["end"]) == (2, 3)
+    assert hit["body"] == source.partition("\n")[2]

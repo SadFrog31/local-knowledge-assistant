@@ -43,7 +43,7 @@ def passages(path, raw):
                         start = next(
                             i
                             for i in range(previous_end + 1, start)
-                            if lines[i - 1].startswith("@")
+                            if lines[i - 1].lstrip(" \t\f").startswith("@")
                         )
                     starts.add(start)
                 previous_end = node.end_lineno
