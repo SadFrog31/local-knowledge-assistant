@@ -31,6 +31,8 @@ jobs:
         run: |
           docker compose up --build --wait --wait-timeout 120
           python3 scripts/smoke_api.py
+      - name: Check 200 lexical requests over loopback HTTP
+        run: docker compose exec -T assistant python -m local_knowledge_assistant.load --requests 200 --concurrency 4
       - name: Stop the disposable demo
         if: always()
         run: docker compose down

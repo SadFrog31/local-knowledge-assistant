@@ -18,6 +18,32 @@ from .service import elapsed
 QUESTIONS = ("Discard expired entries", "keep ten entries", "unicorns")
 
 
+def response_status(response: httpx.Response) -> str:
+    """Check the quote or abstention shape without storing response content."""
+    if response.status_code != 200:
+        return str(response.status_code)
+    try:
+        result = response.json()
+    except (ValueError, RecursionError):
+        return "invalid"
+    match result:
+        case {"abstained": True, "answer": None, "citations": []}:
+            return "200"
+        case {
+            "abstained": False,
+            "answer": str(answer),
+            "citations": [{"path": str(path), "start": start, "end": end}],
+        } if (
+            answer.strip()
+            and path.strip()
+            and type(start) is int
+            and type(end) is int
+            and 1 <= start <= end
+        ):
+            return "200"
+    return "invalid"
+
+
 async def load(client, requests, concurrency):
     if (await client.get("/ready")).status_code != 200:
         raise RuntimeError("Server is not ready")
@@ -33,12 +59,8 @@ async def load(client, requests, concurrency):
                 response = await client.post(
                     "/ask", json={"question": QUESTIONS[i % len(QUESTIONS)]}
                 )
-                status = str(response.status_code)
-                if status == "200":
-                    result = response.json()
-                    if not (result.get("citations") or result.get("abstained") is True):
-                        status = "invalid"
-            except (httpx.HTTPError, ValueError):
+                status = response_status(response)
+            except httpx.HTTPError:
                 status = "failed"
             ms = elapsed(start)
             times.append(ms)

@@ -13,5 +13,10 @@ echo "New reports in $run"
 for split in dev held; do
     .venv/bin/python -m local_knowledge_assistant.application_eval "$file" "$split" --backend ollama > "$run/$split.partial"
     mv "$run/$split.partial" "$run/$split.json"
-    .venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "$run/$split.json"
+    .venv/bin/python -c '
+import json, sys
+with open(sys.argv[1]) as source:
+    report = json.load(source)
+print(json.dumps({key: report[key] for key in ("split", "provider", "summary")}, indent=2))
+' "$run/$split.json"
 done

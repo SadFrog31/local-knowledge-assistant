@@ -128,3 +128,9 @@ tests and the original replay checks. Validate Compose with
 `docker compose up --build --wait` and `python3 scripts/smoke_api.py`.
 See [the evaluation report](../eval/application-v1/README.md) for the
 separate public dataset and in-process timing conditions.
+
+For a model-free check without Docker, run
+`python -m local_knowledge_assistant.load --in-process --requests 200 --concurrency 4`
+in the activated environment. This also passed in a temporary production
+install using `uv sync --offline --locked --no-dev --no-editable --no-python-downloads`
+with a populated cache. See [API checks](api.md#checks) for the separate loopback test.

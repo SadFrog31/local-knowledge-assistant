@@ -55,3 +55,17 @@ For Windows Ollama use native Uvicorn from WSL with `LKA_OLLAMA_TRANSPORT=wsl`. 
 `bash verify.sh` exercises the application and replays frozen retrieval evidence. API tests include adversarial documents, injected citation IDs and malformed model outputs. They test validation with a simulated provider. A malicious instruction can still influence the model to select a valid but misleading line.
 
 For a load test against the running demo use `python -m local_knowledge_assistant.load --requests 200 --concurrency 4`. Start with lexical mode. Running this against a model-backed service consumes local compute. Inspect status counts and timeouts together with the separate latency distributions for all requests and for successful ones.
+
+The container workflow runs the following command after the SSE smoke check. To repeat it against a running lexical Compose demo, run it from the repository root.
+
+```bash
+docker compose exec -T assistant python -m local_knowledge_assistant.load --requests 200 --concurrency 4
+```
+
+The client shares the container's CPU and sends HTTP requests over loopback. A nonzero exit indicates a failed check. The report counts malformed HTTP 200 bodies as `invalid`, transport errors as `failed` and other HTTP responses by status code. A valid reply contains either a nonempty quote with one source path and line range or an explicit abstention with a null answer and no citations. This checks response structure only. It does not measure answer quality or impose a latency threshold.
+
+## Reading model evaluation reports
+
+Run `bash scripts/check_live.sh data/squad.json` after the [dataset setup](../eval/application-v1/README.md#repeat-the-evaluation). The script defaults to WSL. Set `LKA_OLLAMA_TRANSPORT=direct` for native loopback. Each completed split reports the configured model tag and provider transport separately from the in-process application transport. A tag can change and does not establish a model digest.
+
+Check `provider.measurements` for the number of responses contributing to each timing or token metric. Requests without retrieved evidence skip inference. The provider may also omit individual counters. Prompt and generated totals independently include reported values, including zero. A null total means no measurements. `token_records` counts responses with both counters. Error responses do not include usage, so these totals can understate actual compute.

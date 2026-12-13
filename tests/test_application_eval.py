@@ -93,3 +93,70 @@ def test_saved_application_results(split):
     assert sum(r["answerable"] for r in rows) == len(rows) // 2
     assert all(not r["supported"] or (r["intact"] and r["answerable"]) for r in rows)
     assert bench.summarize(rows) == report["summary"]
+
+
+def test_load_accounts_for_every_response():
+    citation = {"path": "guide/cache.md", "start": 4, "end": 4}
+    quote = {
+        "answer": "Discard expired entries.",
+        "citations": [citation],
+        "abstained": False,
+    }
+    empty = {"answer": None, "citations": [], "abstained": True}
+    bodies = [
+        quote,
+        empty,
+        [],
+        {"abstained": True},
+        quote | {"abstained": True},
+        quote | {"citations": "bad"},
+        quote | {"citations": [{}]},
+        quote | {"answer": None},
+        empty | {"abstained": 1},
+    ]
+    responses = iter(
+        [
+            httpx.Response(200),
+            *(httpx.Response(200, json=body) for body in bodies),
+            httpx.Response(200, content=b"{"),
+            httpx.Response(503),
+            httpx.ReadTimeout("timeout"),
+        ]
+    )
+
+    def handle(request):
+        item = next(responses)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    async def run():
+        async with httpx.AsyncClient(
+            base_url=bench.BASE, transport=httpx.MockTransport(handle)
+        ) as client:
+            return await load(client, 12, 3)
+
+    report = asyncio.run(run())
+    assert report["statuses"] == {"200": 2, "invalid": 8, "503": 1, "failed": 1}
+    assert report["error_rate"] == pytest.approx(10 / 12)
+
+
+def test_partial_token_usage_preserves_each_available_measurement():
+    case = {"id": "q", "source": "one.md", "gold": ["noon"]}
+    rows = [
+        bench.score(case, {}, {"usage": usage, "abstained": True}) | {"ms": 10}
+        for usage in (
+            {"prompt_eval_count": 12, "first_token_ms": 4},
+            {"eval_count": 3},
+            {"prompt_eval_count": 7, "eval_count": 0, "first_token_ms": 2},
+            {},
+        )
+    ]
+    summary = bench.summarize(rows)
+    assert summary["token_records"] == 1
+    assert summary["prompt_tokens"] == 19
+    assert summary["generated_tokens"] == 3
+    assert summary["first_token_ms"] == {"p50": 2, "p95": 4}
+    single = bench.summarize(rows[:1])
+    assert single["prompt_tokens"] == 12
+    assert single["generated_tokens"] is None

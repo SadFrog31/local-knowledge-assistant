@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 import re
 import tempfile
 from collections import Counter
@@ -14,6 +15,7 @@ from time import perf_counter
 
 import httpx
 
+from . import ollama
 from .api import create_app
 from .index import index
 from .service import elapsed
@@ -125,11 +127,10 @@ def summarize(rows):
     positive = [r for r in rows if r["answerable"]]
     negative = [r for r in rows if not r["answerable"]]
     answered = [r for r in rows if r["answered"]]
-    measured = [
-        r
-        for r in rows
-        if r["prompt_eval_count"] is not None and r["eval_count"] is not None
+    prompts = [
+        r["prompt_eval_count"] for r in rows if r["prompt_eval_count"] is not None
     ]
+    generated = [r["eval_count"] for r in rows if r["eval_count"] is not None]
     return {
         "requests": len(rows),
         "errors": sum(bool(r["error"]) for r in rows),
@@ -147,13 +148,12 @@ def summarize(rows):
         "first_token_ms": percentiles(
             [r["first_token_ms"] for r in rows if r["first_token_ms"] is not None]
         ),
-        "token_records": len(measured),
-        "prompt_tokens": sum(r["prompt_eval_count"] for r in measured)
-        if measured
-        else None,
-        "generated_tokens": sum(r["eval_count"] for r in measured)
-        if measured
-        else None,
+        "token_records": sum(
+            r["prompt_eval_count"] is not None and r["eval_count"] is not None
+            for r in rows
+        ),
+        "prompt_tokens": sum(prompts) if prompts else None,
+        "generated_tokens": sum(generated) if generated else None,
     }
 
 
@@ -180,7 +180,17 @@ async def evaluate(tmp, docs, cases, backend):
             )
             ms = elapsed(start)
             rows.append(dict(score(case, docs, response.json()), ms=ms))
-    return {"summary": summarize(rows), "rows": rows}
+    report = {"summary": summarize(rows), "rows": rows}
+    if backend == "ollama":
+        report["provider"] = {
+            "configured_model": ollama.MODEL,
+            "transport": os.getenv("LKA_OLLAMA_TRANSPORT", "direct"),
+            "measurements": {
+                key: sum(row[key] is not None for row in rows)
+                for key in ("first_token_ms", "prompt_eval_count", "eval_count")
+            },
+        }
+    return report
 
 
 def main():
