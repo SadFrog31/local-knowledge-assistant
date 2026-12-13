@@ -1,6 +1,7 @@
 """Shared evidence selection, bounded local model stream and validated answers."""
 
 import json
+import os
 import re
 from time import perf_counter
 
@@ -8,8 +9,9 @@ import httpx
 
 from . import ollama
 from .answer import STOP, candidates, evidence_for, validate
+from .wsl import WindowsLoopback
 
-BASE = "http://127.0.0.1:11434/api/"
+BASE = ollama.BASE
 MAX_BYTES = 1024 * 1024
 
 
@@ -38,7 +40,11 @@ def lexical(question, evidence):
 
 
 def client():
+    transport = os.getenv("LKA_OLLAMA_TRANSPORT", "direct")
+    if transport not in {"wsl", "direct"}:
+        raise ollama.Failure("invalid_transport")
     return httpx.AsyncClient(
+        transport=WindowsLoopback() if transport == "wsl" else None,
         base_url=BASE,
         trust_env=False,
         timeout=None,

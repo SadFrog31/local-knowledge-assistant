@@ -20,3 +20,17 @@ jobs:
       - name: Verify without network
         run: |
           sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups env HOME="$HOME" PATH="$PATH" bash verify.sh
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the locked image and exercise the loopback API
+        run: |
+          docker compose up --build --wait --wait-timeout 120
+          python3 scripts/smoke_api.py
+      - name: Stop the disposable demo
+        if: always()
+        run: docker compose down

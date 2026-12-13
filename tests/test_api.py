@@ -186,3 +186,57 @@ def test_saturation_timeout_and_cancellation(db, monkeypatch):
             ).status_code == 200
 
     asyncio.run(run())
+
+
+def test_windows_transport(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    async def run():
+        proc = Mock()
+        proc.stdin.drain = AsyncMock()
+        proc.stdout.read = AsyncMock(side_effect=[b'{"done":', b"true}\n", b""])
+        proc.wait = AsyncMock(return_value=0)
+        proc.returncode = 0
+        start = AsyncMock(return_value=proc)
+        monkeypatch.setattr(asyncio, "create_subprocess_exec", start)
+        monkeypatch.setenv("LKA_OLLAMA_TRANSPORT", "wsl")
+        async with service.client() as client:
+            async with client.stream(
+                "POST", "chat", json={"input": "private"}
+            ) as response:
+                assert [r async for r in service.frames(response)] == [{"done": True}]
+            with pytest.raises(ollama.Failure, match="invalid_endpoint"):
+                await client.get("other")
+        args = start.call_args.args
+        assert args[0] == ollama.CURL and "--no-buffer" in args
+        assert (
+            "private" not in str(args)
+            and b"private" in proc.stdin.write.call_args.args[0]
+        )
+
+    asyncio.run(run())
+
+
+def test_split_frames():
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for chunk in (b'{"message":', b'{"content":"a"}}\n{"done"', b":true}"):
+                yield chunk
+
+    async def read():
+        response = httpx.Response(200, stream=Body())
+        return [r async for r in service.frames(response)]
+
+    assert asyncio.run(read()) == [{"message": {"content": "a"}}, {"done": True}]
+
+
+def test_timeout_as_sse_error(db, monkeypatch):
+    async def stall(*args):
+        await asyncio.sleep(10)
+        yield "selection", {}
+
+    monkeypatch.setattr(service, "model_events", stall)
+    with local_client(api.create_app(db, backend="ollama", timeout=0.1)) as c:
+        r = c.post("/ask", json={"question": "lamps", "stream": True})
+        assert "event: error" in r.text and "deadline_exceeded" in r.text
+        assert "event: delta" not in r.text and "event: result" not in r.text
