@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "input": "5408f438bc4cc132840e2fbae42901ce9949d5bb2ea0ca4606394c78fd4d685a",
+  "corpus": "bc95a43ab5d48d1160d2d8881669c29305348117f7eb035b473ae7640884023b",
+  "implementation": "52376175fc066c003b984e120814a4e721abf445aed18c93cada4f005120e018",
+  "config": [
+    "answer.candidates",
+    "fts5",
+    "bm25",
+    "score,path,start,id",
+    10
+  ],
+  "mode": "OR",
+  "observations": {
+    "refresh": [
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ]
+    ],
+    "literal": [
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ]
+    ],
+    "class": [
+      [
+        "51bc0509378330df9962f3036f7102fec740482e584f73d0899e8e8fbfb7a086",
+        "store.py:9-10"
+      ],
+      [
+        "72b2f57afe081e1e1f4797accaaf5c11574ded5f90ed73b57236dba5728644b3",
+        "operations.md:10-11"
+      ]
+    ],
+    "capacity": [
+      [
+        "6d2fb4e2a909dbdcbe358e30c769f4b2f1ce4a47f5701423a7860aca67cdc2a5",
+        "guide/cache.md:6-7"
+      ],
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ],
+      [
+        "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1",
+        "guide/cache.md:3-5"
+      ]
+    ],
+    "expiry": [
+      [
+        "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1",
+        "guide/cache.md:3-5"
+      ],
+      [
+        "6d2fb4e2a909dbdcbe358e30c769f4b2f1ce4a47f5701423a7860aca67cdc2a5",
+        "guide/cache.md:6-7"
+      ]
+    ],
+    "restart": [
+      [
+        "bbb5d60555fd39b15c03084acbd4218e2d678fe9025bc74db328727e076672fa",
+        "notes.md:1-1"
+      ],
+      [
+        "b5d59c6d163b35325322d10eba9f1ed010fcee460aa479c398b4df1c8b67af8c",
+        "operations.md:1-3"
+      ],
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ]
+    ],
+    "rotate": [
+      [
+        "b5d59c6d163b35325322d10eba9f1ed010fcee460aa479c398b4df1c8b67af8c",
+        "operations.md:1-3"
+      ],
+      [
+        "bbb5d60555fd39b15c03084acbd4218e2d678fe9025bc74db328727e076672fa",
+        "notes.md:1-1"
+      ]
+    ],
+    "restore": [
+      [
+        "d87673f9275692e936f515eda3f3839b95d968bdbd98b6826959d09490e2a4bf",
+        "operations.md:7-9"
+      ],
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ]
+    ],
+    "format": [
+      [
+        "72b2f57afe081e1e1f4797accaaf5c11574ded5f90ed73b57236dba5728644b3",
+        "operations.md:10-11"
+      ],
+      [
+        "51bc0509378330df9962f3036f7102fec740482e584f73d0899e8e8fbfb7a086",
+        "store.py:9-10"
+      ]
+    ],
+    "maintenance": [
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ],
+      [
+        "bbb5d60555fd39b15c03084acbd4218e2d678fe9025bc74db328727e076672fa",
+        "notes.md:1-1"
+      ],
+      [
+        "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1",
+        "guide/cache.md:3-5"
+      ]
+    ],
+    "encryption": [
+      [
+        "bbb5d60555fd39b15c03084acbd4218e2d678fe9025bc74db328727e076672fa",
+        "notes.md:1-1"
+      ],
+      [
+        "b5d59c6d163b35325322d10eba9f1ed010fcee460aa479c398b4df1c8b67af8c",
+        "operations.md:1-3"
+      ],
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ]
+    ],
+    "interval": [
+      [
+        "7bb9b902544cb086846bc6aa545cbb470569a74a30c2874227a78177e70d5343",
+        "store.py:4-8"
+      ],
+      [
+        "63fd18e5368300bcde288a668b3bf571524bfd599a766e2ea52016c567562d9d",
+        "operations.md:4-6"
+      ],
+      [
+        "64155b6a8944afa6ebc0a31abc941bf9a96e57b0846d57fcae2cb7dfdc29cde1",
+        "guide/cache.md:3-5"
+      ]
+    ],
+    "permission": [
+      [
+        "72b2f57afe081e1e1f4797accaaf5c11574ded5f90ed73b57236dba5728644b3",
+        "operations.md:10-11"
+      ],
+      [
+        "51bc0509378330df9962f3036f7102fec740482e584f73d0899e8e8fbfb7a086",
+        "store.py:9-10"
+      ]
+    ],
+    "region": [
+      [
+        "d87673f9275692e936f515eda3f3839b95d968bdbd98b6826959d09490e2a4bf",
+        "operations.md:7-9"
+      ]
+    ],
+    "unrelated": []
+  }
+}

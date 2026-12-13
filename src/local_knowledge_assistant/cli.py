@@ -16,7 +16,9 @@ def main():
     parser.add_argument("--db", type=Path, default=Path("indexes/lka.sqlite"))
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("index").add_argument("root", type=Path)
-    commands.add_parser("search").add_argument("query")
+    search = commands.add_parser("search")
+    search.add_argument("query")
+    search.add_argument("--operator", choices=("AND", "OR"), default="AND")
     commands.add_parser("ask").add_argument("question")
     bench = commands.add_parser("evaluate")
     bench.add_argument("split", choices=("dev", "held"))
@@ -31,7 +33,7 @@ def main():
             question = sys.stdin.read(513) if args.question == "-" else args.question
             result = ask(args.db, question)
         else:
-            result = retrieval_result(args.db, args.query)
+            result = retrieval_result(args.db, args.query, args.operator)
     except (OSError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

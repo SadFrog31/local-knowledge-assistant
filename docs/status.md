@@ -1,7 +1,8 @@
-# Session handoff
+# Day 1
 
-The indexer now handles form feeds and leading whitespace before top-level decorators. The regression checks the original line range and text. All 47 offline tests passed with the virtual environment on PATH. Both Ruff checks passed.
-
-The v1 freeze still identifies the historical source at 181b32a. Use that revision to inspect the original comparison. The current chunker differs, so the held configuration guard should reject it. No frozen file was updated and no held study was repeated. Saved ranks still give FTS5 52/80 and embeddings 80/80 at three.
-
-Use umask 077 for plaintext indexes and check existing permissions. Search and ask retain FTS5. Evaluate abstention on fresh cases before integrating embeddings.
+Froze 15 synthetic cases and owner policy at 91c7166. Raw search splits whitespace.
+QA and evaluation remove stop words. Both paired modes use QA preprocessing.
+Run python -m local_knowledge_assistant.lexical /tmp/pair --time in the synced environment.
+Recall@3 improved 6/10 to 10/10 but unsupported hits rose 0/5 to 4/5. Keep AND.
+Local pytest passed 52 tests and both Ruff checks passed. No hosted run, inference
+or held study. Historical v1 uses 181b32a. Next ingest exports in the gate.
