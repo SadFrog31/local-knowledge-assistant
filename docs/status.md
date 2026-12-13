@@ -1,20 +1,21 @@
-# Portability and reading room evaluation
+# Application v1
 
-Direct loopback HTTP is the default. Set `LKA_OLLAMA_TRANSPORT=wsl`
-for Windows curl. Index results count skips by reason. Relative paths
-are opt-in with `--show-skips`.
+The [API guide](api.md) covers Compose, WSL and native HTTP. Direct
+loopback and the lexical selector are defaults. Model mode requires
+a trusted local GGUF tag. The application keeps unvalidated model
+selection tokens out of the quote stream.
 
-The fresh synthetic suite was frozen at 1ecf448. AND found 6/12
-and OR found 11/12 in the top three. Unsupported hits rose from
-0/6 to 4/6, so keep AND. The custom gate blocked the exported pair.
-Neither local transport reached a usable Ollama instance here.
-No new embedding or answer measurements.
+[Live comparison](../eval/application-v1-ollama/README.md) under protocol
+50befab. Owner ran Qwen 3.5 9B via WSL. Both splits match the lexical
+case IDs and saved summaries recompute. Holdout support rose from 20
+to 27 quotes, F1 from 0.182 to 0.230. Correct abstentions fell from
+8/30 to zero. Keep lexical. Preserve both runs and use fresh cases for
+tuning. Sandbox ASGI tests used a temporary 1 ms polling cap.
 
-Local `bash verify.sh` passed 64 tests, both Ruff checks, the original
-4e36963 exporter replay and the new report comparison. At that point, hosted CI and
-live model verification were outstanding. Use a full checkout.
-
-The project page now starts with the recorded cache citation. The
-[usage guide](usage.md) keeps the detailed examples. The earlier Phase 2
-workflow subsequently passed on GitHub. Phase 3 local verification
-reproduced the lines 3–5 search hit and passed 64 tests.
+[Hosted CI at 90b2c3d](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/49075305335)
+passed offline verification and the Compose SSE smoke check.
+The [WSL host run](../eval/application-v1-http/README.md) verified Compose
+health and the streamed citation, then completed 200/200 lexical HTTP
+requests at concurrency four with 9.034 ms p95. The new CI step runs
+the client inside the container and awaits hosted verification. Keep
+the profile link pinned until new evidence is available on GitHub.

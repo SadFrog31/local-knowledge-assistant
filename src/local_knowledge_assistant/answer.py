@@ -46,11 +46,11 @@ def candidates(db, question, operator="AND"):
     return search(db, " ".join(words), operator)
 
 
-def select(db, question):
+def evidence_for(rows):
     hits = {}
     evidence = {}
     remaining = 4000
-    for hit in candidates(db, question)[:3]:
+    for hit in rows[:3]:
         label = f"S{len(hits) + 1}"
         lines = {}
         for number, line in enumerate(
@@ -65,6 +65,10 @@ def select(db, question):
             hits[label] = hit
             evidence[label] = lines
     return hits, evidence
+
+
+def select(db, question):
+    return evidence_for(candidates(db, question))
 
 
 def validate(choice, hits, evidence):
