@@ -1,5 +1,35 @@
 # Local Knowledge Assistant
 
+**Should search match any keyword?** I added opt-in OR search to recover
+passages hidden by extra words. I kept AND as the default after four
+unsupported questions gained matches.
+
+| Synthetic development | Recall@3 | MRR@10 | Unsupported with hits |
+| --- | ---: | ---: | ---: |
+| AND | 6/10 | 0.60 | 0/5 |
+| OR | 10/10 | 1.00 | 4/5 |
+
+“Which format does ledger export use?” OR puts `operations.md` lines 10–11
+first. “Export ledger rows as CSV.” That passage also matches a question
+about authorization without naming anyone. No answers were generated.
+
+```bash
+uv sync --locked  # once with Python 3.12
+.venv/bin/python -m local_knowledge_assistant.lexical "$(mktemp -d)"
+```
+
+```text
+Question → shared tokenizer → FTS5 AND / OR → BM25 top ten → paired JSON
+```
+
+[Exporter](src/local_knowledge_assistant/lexical.py) · [Tests](tests/test_lexical.py) · [Protocol](eval/lexical/protocol.md) · [Report](eval/lexical/report.md)
+
+Use `lka search --operator OR "ledger export format"` with the development
+index. [Check the lines](eval/lexical/corpus/operations.md#L10-L11).
+The [offline checks](docs/development.md) regenerate the pair byte for byte.
+
+## Local answers and the earlier embedding study
+
 **Ask a question about your Markdown or Python files and jump straight to the lines that answer it.**
 
 [Try it locally](#run-the-offline-demo) · [Follow one answer](docs/walkthrough.md) · [Explore the results](docs/evaluation.md#results-and-decision) · [Check privacy settings](docs/security.md)
