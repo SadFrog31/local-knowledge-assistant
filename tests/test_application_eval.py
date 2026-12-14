@@ -160,3 +160,25 @@ def test_partial_token_usage_preserves_each_available_measurement():
     single = bench.summarize(rows[:1])
     assert single["prompt_tokens"] == 12
     assert single["generated_tokens"] is None
+
+
+def test_eval_defaults_to_shipped_operator(tmp_path):
+    docs = {"a.md": "Doors close at six.\n"}
+    cases = [{"id": "1", "question": "Doors missing", "source": "a.md", "gold": []}]
+    reply = asyncio.run(bench.evaluate(tmp_path, docs, cases, "lexical"))
+    assert reply["summary"]["correct_abstentions"] == 1
+
+
+def test_same_file_wrong_section():
+    import hashlib
+
+    text = "six\nsix\n"
+    citation = {
+        "path": "a",
+        "digest": hashlib.sha256(text.encode()).hexdigest(),
+        "start": 1,
+        "end": 1,
+    }
+    case = {"id": "1", "source": "a", "bounds": (2, 2), "gold": ["six"]}
+    row = bench.score(case, {"a": text}, {"answer": "six", "citations": [citation]})
+    assert row["intact"] and not row["supported"]

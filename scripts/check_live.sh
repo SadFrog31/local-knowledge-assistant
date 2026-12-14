@@ -11,7 +11,7 @@ fi
 run=$(mktemp -d)
 echo "New reports in $run"
 for split in dev held; do
-    .venv/bin/python -m local_knowledge_assistant.application_eval "$file" "$split" --backend ollama > "$run/$split.partial"
+    .venv/bin/python -m local_knowledge_assistant.application_eval "$file" "$split" --operator OR --backend ollama > "$run/$split.partial"
     mv "$run/$split.partial" "$run/$split.json"
     .venv/bin/python -c '
 import json, sys

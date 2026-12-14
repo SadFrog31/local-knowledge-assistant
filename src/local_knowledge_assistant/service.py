@@ -19,8 +19,17 @@ def elapsed(start):
     return round((perf_counter() - start) * 1000, 3)
 
 
+def words(text):
+    return [w for w in re.findall(r"\w+", text.casefold()) if w not in STOP]
+
+
 def terms(text):
-    return set(re.findall(r"\w+", text.casefold())) - STOP
+    return set(words(text))
+
+
+def sufficient(question, quote):
+    wanted = terms(question)
+    return bool(wanted) and 4 * len(wanted & terms(quote)) >= 3 * len(wanted)
 
 
 def lexical(question, evidence):
@@ -133,8 +142,9 @@ async def model_events(question, evidence, trace, start):
             yield "selection", obj("".join(parts))
 
 
-def retrieve(db, question, operator):
-    rows = candidates(db, question, operator)[:3]
+def retrieve(db, question, operator, context=None):
+    rows = candidates(db, question, operator)
+    rows = context.fuse(question, rows, db) if context else rows[:3]
     hits, evidence = evidence_for(rows)
     return [h["path"] for h in rows], hits, evidence
 

@@ -1,0 +1,327 @@
+{
+  "split": "dev",
+  "backend": "lexical",
+  "files": 25,
+  "questions": 40,
+  "arms": {
+    "default": {
+      "counts": {
+        "hits_at_3": 4,
+        "supported": 4,
+        "false_abstentions": 16,
+        "correct_abstentions": 15,
+        "errors": 0
+      },
+      "delta_95_vs_default": {
+        "hits_at_3": [
+          0,
+          0
+        ],
+        "supported": [
+          0,
+          0
+        ],
+        "false_abstentions": [
+          0,
+          0
+        ],
+        "correct_abstentions": [
+          0,
+          0
+        ],
+        "errors": [
+          0,
+          0
+        ]
+      },
+      "supported_ids": [
+        "56dddf4066d3e219004dad5f",
+        "56dde27d9a695914005b9651",
+        "56de10b44396321400ee2593",
+        "570d391fb3d812140066d575"
+      ],
+      "abstained_ids": [
+        "5ad3a266604f3c001a3fea27",
+        "56de1563cffd8e1900b4b5c2",
+        "5ad3f028604f3c001a3ff823",
+        "56e16839cd28a01900c67887",
+        "5ad532575b96ef001a10ab7c",
+        "56e181d9e3433e1400422fa0",
+        "5ad5391e5b96ef001a10aba2",
+        "56e1a0dccd28a01900c67a2e",
+        "5ad53f815b96ef001a10abe4",
+        "56e1aff7cd28a01900c67a68",
+        "5ad546c75b96ef001a10ac0e",
+        "5705e33f52bb89140068964c",
+        "5705e99452bb891400689688",
+        "5705edcd52bb8914006896ca",
+        "5ad0297e77cf76001a686c3a",
+        "5705f36452bb891400689718",
+        "5ad02ff177cf76001a686da2",
+        "57094a79efce8f15003a7dc4",
+        "5a2c0c2fbfd06b001a5ae99b",
+        "570953a7efce8f15003a7dfe",
+        "5a2c3efbbfd06b001a5aea93",
+        "57096505ed30961900e84082",
+        "5a2c31abbfd06b001a5aea33",
+        "57096b66200fba1400367fa7",
+        "5a2c1622bfd06b001a5ae9dd",
+        "570d2556fed7b91900d45c47",
+        "5a637a8868151a001a922304",
+        "570d2af0fed7b91900d45c93",
+        "5a636c5a68151a001a9222c8",
+        "570d30fdfed7b91900d45ce3",
+        "5a6395e668151a001a9223a0"
+      ],
+      "errors": []
+    },
+    "or": {
+      "counts": {
+        "hits_at_3": 20,
+        "supported": 14,
+        "false_abstentions": 2,
+        "correct_abstentions": 4,
+        "errors": 0
+      },
+      "delta_95_vs_default": {
+        "hits_at_3": [
+          10,
+          20
+        ],
+        "supported": [
+          5,
+          14
+        ],
+        "false_abstentions": [
+          -18,
+          -9
+        ],
+        "correct_abstentions": [
+          -14,
+          -8
+        ],
+        "errors": [
+          0,
+          0
+        ]
+      },
+      "supported_ids": [
+        "56dddf4066d3e219004dad5f",
+        "56dde27d9a695914005b9651",
+        "56de10b44396321400ee2593",
+        "56e181d9e3433e1400422fa0",
+        "56e1a0dccd28a01900c67a2e",
+        "56e1aff7cd28a01900c67a68",
+        "5705edcd52bb8914006896ca",
+        "5705f36452bb891400689718",
+        "570953a7efce8f15003a7dfe",
+        "57096505ed30961900e84082",
+        "57096b66200fba1400367fa7",
+        "570d2af0fed7b91900d45c93",
+        "570d30fdfed7b91900d45ce3",
+        "570d391fb3d812140066d575"
+      ],
+      "abstained_ids": [
+        "5ad532575b96ef001a10ab7c",
+        "5705e33f52bb89140068964c",
+        "57094a79efce8f15003a7dc4",
+        "5a2c31abbfd06b001a5aea33",
+        "5a637a8868151a001a922304",
+        "5a6395e668151a001a9223a0"
+      ],
+      "errors": []
+    },
+    "or_guard": {
+      "counts": {
+        "hits_at_3": 20,
+        "supported": 5,
+        "false_abstentions": 15,
+        "correct_abstentions": 12,
+        "errors": 0
+      },
+      "delta_95_vs_default": {
+        "hits_at_3": [
+          10,
+          20
+        ],
+        "supported": [
+          -2,
+          4
+        ],
+        "false_abstentions": [
+          -4,
+          2
+        ],
+        "correct_abstentions": [
+          -7,
+          2
+        ],
+        "errors": [
+          0,
+          0
+        ]
+      },
+      "supported_ids": [
+        "56dddf4066d3e219004dad5f",
+        "56dde27d9a695914005b9651",
+        "56de10b44396321400ee2593",
+        "5705edcd52bb8914006896ca",
+        "570953a7efce8f15003a7dfe"
+      ],
+      "abstained_ids": [
+        "5ad3a266604f3c001a3fea27",
+        "56de1563cffd8e1900b4b5c2",
+        "5ad3f028604f3c001a3ff823",
+        "56e16839cd28a01900c67887",
+        "5ad532575b96ef001a10ab7c",
+        "56e181d9e3433e1400422fa0",
+        "5ad5391e5b96ef001a10aba2",
+        "56e1a0dccd28a01900c67a2e",
+        "56e1aff7cd28a01900c67a68",
+        "5705e33f52bb89140068964c",
+        "5705e99452bb891400689688",
+        "5ad0297e77cf76001a686c3a",
+        "5705f36452bb891400689718",
+        "57094a79efce8f15003a7dc4",
+        "5a2c0c2fbfd06b001a5ae99b",
+        "57096505ed30961900e84082",
+        "5a2c31abbfd06b001a5aea33",
+        "57096b66200fba1400367fa7",
+        "5a2c1622bfd06b001a5ae9dd",
+        "570d2556fed7b91900d45c47",
+        "5a637a8868151a001a922304",
+        "570d2af0fed7b91900d45c93",
+        "5a636c5a68151a001a9222c8",
+        "570d30fdfed7b91900d45ce3",
+        "5a6395e668151a001a9223a0",
+        "570d391fb3d812140066d575",
+        "5a63969068151a001a9223aa"
+      ],
+      "errors": []
+    },
+    "hybrid": {
+      "counts": {
+        "hits_at_3": 20,
+        "supported": 14,
+        "false_abstentions": 2,
+        "correct_abstentions": 4,
+        "errors": 0
+      },
+      "delta_95_vs_default": {
+        "hits_at_3": [
+          10,
+          20
+        ],
+        "supported": [
+          5,
+          14
+        ],
+        "false_abstentions": [
+          -18,
+          -9
+        ],
+        "correct_abstentions": [
+          -14,
+          -8
+        ],
+        "errors": [
+          0,
+          0
+        ]
+      },
+      "supported_ids": [
+        "56dddf4066d3e219004dad5f",
+        "56dde27d9a695914005b9651",
+        "56de10b44396321400ee2593",
+        "56e181d9e3433e1400422fa0",
+        "56e1a0dccd28a01900c67a2e",
+        "56e1aff7cd28a01900c67a68",
+        "5705edcd52bb8914006896ca",
+        "5705f36452bb891400689718",
+        "570953a7efce8f15003a7dfe",
+        "57096505ed30961900e84082",
+        "57096b66200fba1400367fa7",
+        "570d2af0fed7b91900d45c93",
+        "570d30fdfed7b91900d45ce3",
+        "570d391fb3d812140066d575"
+      ],
+      "abstained_ids": [
+        "5ad532575b96ef001a10ab7c",
+        "5705e33f52bb89140068964c",
+        "57094a79efce8f15003a7dc4",
+        "5a2c31abbfd06b001a5aea33",
+        "5a637a8868151a001a922304",
+        "5a6395e668151a001a9223a0"
+      ],
+      "errors": []
+    },
+    "hybrid_guard": {
+      "counts": {
+        "hits_at_3": 20,
+        "supported": 5,
+        "false_abstentions": 15,
+        "correct_abstentions": 12,
+        "errors": 0
+      },
+      "delta_95_vs_default": {
+        "hits_at_3": [
+          10,
+          20
+        ],
+        "supported": [
+          -2,
+          4
+        ],
+        "false_abstentions": [
+          -4,
+          2
+        ],
+        "correct_abstentions": [
+          -7,
+          2
+        ],
+        "errors": [
+          0,
+          0
+        ]
+      },
+      "supported_ids": [
+        "56dddf4066d3e219004dad5f",
+        "56dde27d9a695914005b9651",
+        "56de10b44396321400ee2593",
+        "5705edcd52bb8914006896ca",
+        "570953a7efce8f15003a7dfe"
+      ],
+      "abstained_ids": [
+        "5ad3a266604f3c001a3fea27",
+        "56de1563cffd8e1900b4b5c2",
+        "5ad3f028604f3c001a3ff823",
+        "56e16839cd28a01900c67887",
+        "5ad532575b96ef001a10ab7c",
+        "56e181d9e3433e1400422fa0",
+        "5ad5391e5b96ef001a10aba2",
+        "56e1a0dccd28a01900c67a2e",
+        "56e1aff7cd28a01900c67a68",
+        "5705e33f52bb89140068964c",
+        "5705e99452bb891400689688",
+        "5ad0297e77cf76001a686c3a",
+        "5705f36452bb891400689718",
+        "57094a79efce8f15003a7dc4",
+        "5a2c0c2fbfd06b001a5ae99b",
+        "57096505ed30961900e84082",
+        "5a2c31abbfd06b001a5aea33",
+        "57096b66200fba1400367fa7",
+        "5a2c1622bfd06b001a5ae9dd",
+        "570d2556fed7b91900d45c47",
+        "5a637a8868151a001a922304",
+        "570d2af0fed7b91900d45c93",
+        "5a636c5a68151a001a9222c8",
+        "570d30fdfed7b91900d45ce3",
+        "5a6395e668151a001a9223a0",
+        "570d391fb3d812140066d575",
+        "5a63969068151a001a9223aa"
+      ],
+      "errors": []
+    }
+  }
+}

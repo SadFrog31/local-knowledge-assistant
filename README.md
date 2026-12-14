@@ -1,8 +1,10 @@
 # Local Knowledge Assistant
 
-Search Markdown and Python files through a local FastAPI service or CLI and stream answers you can trace to exact source lines.
+When a codebase spreads rules across Python files and Markdown guides, finding the exact source of a decision takes time. This local assistant returns a quote with a file and line number, or declines to answer when it finds too little evidence.
 
-![For a cache invalidation question, FTS5 found guide/cache.md lines 3–5. Ollama chose line 4 and Python quoted “Discard expired entries before reading.”](docs/media/overview.svg)
+![The API quotes the cache rule from guide/cache.md line 4 and declines to identify a cache owner.](docs/media/demo.gif)
+
+[Replay these two requests](scripts/demo_quotes.py) with `python scripts/demo_quotes.py` in the activated environment. The animation displays actual API responses with illustrative timing. Streaming sends chunks of a validated quote after selection finishes.
 
 ## Quick start
 
@@ -24,17 +26,15 @@ The [recorded response](eval/application-v1/demo.sse) quotes [line 4](eval/lexic
 
 ## Results
 
-**Qwen found more supported quotes but never abstained.** On the same [60 SQuAD questions](eval/application-v1-ollama/README.md), local Qwen 3.5 9B raised supported quotes from 20/48 to 27/60 and mean token F1 from 0.182 to 0.230. Correct abstentions fell from 8/30 to 0/30. I kept the lexical default under the [predeclared criteria](eval/application-v1/protocol.md).
+**The default misses most answerable questions.** On [240 fresh SQuAD questions](eval/application-v2/README.md), requiring every search term (AND) returned 21 supported quotes out of 120 and correctly declined 108 of 120 impossible questions. Matching any term (OR) raised support to 87 but cut correct abstentions to 35. Neither hybrid search nor the extra evidence check met the replacement rule.
 
-The [Docker demo over loopback HTTP](eval/application-v1-http/README.md) completed 200 requests at concurrency four with zero errors and **9.03 ms p95 latency**. This short run used three repeated queries and the lexical selector. [In-process measurements](eval/application-v1/load.json) are separate.
+On the [earlier 60 questions](eval/application-v2/README.md#rechecking-the-original-headline), the default supported **8/30** and correctly declined **27/30**. With OR, word matching supported 20/30 and Qwen 3.5 9B supported 27/30. Qwen answered all 30 impossible questions.
 
-**AND remains the default.** On [18 fresh synthetic questions](eval/lexical-v2/report.json), switching to OR raised top-three hits from **6/12 to 11/12**. It also returned passages for **4/6 unsupported questions**, up from zero. The [earlier 15-question comparison](eval/lexical/report.md) showed the same trade-off.
-
-Run `python -m local_knowledge_assistant.benchmark` in the activated environment to replay the [reading room experiment](eval/lexical-v2/protocol.md).
+[Local HTTP load test](eval/application-v1-http/README.md) · [Synthetic retrieval comparison](eval/lexical-v2/report.json) · [How citations work](docs/media/overview.svg)
 
 ## Limits
 
-Both selectors used OR retrieval in the application evaluation. Every quote matched its source lines, but neither selector produced an exact answer match on the 30 answerable questions. Whole sentences often contain extra words. Use this service on a trusted local machine.
+The original Qwen comparison used OR throughout. Every quote matched its source lines, but neither selector produced an exact answer match on the 30 answerable questions. Whole sentences often contain extra words. Use this service on a trusted local machine.
 
 The [earlier embedding study](docs/evaluation.md) found relevant passages for 80/80 answerable questions versus 52/80 for strict AND. That study did not test OR. Embeddings also returned matches for all 20 unsupported questions. These scores measure retrieval alone.
 

@@ -69,3 +69,35 @@ The client shares the container's CPU and sends HTTP requests over loopback. A n
 Run `bash scripts/check_live.sh data/squad.json` after the [dataset setup](../eval/application-v1/README.md#repeat-the-evaluation). The script defaults to WSL. Set `LKA_OLLAMA_TRANSPORT=direct` for native loopback. Each completed split reports the configured model tag and provider transport separately from the in-process application transport. A tag can change and does not establish a model digest.
 
 Check `provider.measurements` for the number of responses contributing to each timing or token metric. Requests without retrieved evidence skip inference. The provider may also omit individual counters. Prompt and generated totals independently include reported values, including zero. A null total means no measurements. `token_records` counts responses with both counters. Error responses do not include usage, so these totals can understate actual compute.
+
+## Experimental search options
+
+Set these server environment variables before starting native Uvicorn.
+Both default to off. The request operator controls the keyword branch.
+
+- `LKA_HYBRID=1` loads a small, static index into memory. It computes
+  normalized TF-IDF vectors and expands a question with the terms of
+  similar passages. Cosine ranking of that context can find a passage
+  through shared terms in an intermediate document. Reciprocal rank fusion
+  combines that ranking with SQLite BM25. This scans the corpus for every
+  query and uses no pretrained embeddings. Restart after reindexing.
+  A changed passage ID set fails readiness and retrieval.
+- `LKA_GUARD=1` checks word coverage after citation validation and before
+  any quote is sent. A rejected quote returns an abstention without citations.
+  The check applies to both selectors. Only lexical results have been measured.
+
+The request limit covers `/ask` through the end of streaming. Readiness
+probes run independently and still check the configured dependencies.
+
+For dense retrieval, set `LKA_HYBRID=nomic` on a trusted isolated
+Ollama installation with the pinned local `nomic-embed-text:latest`
+digest from [embeddings.py](../src/local_knowledge_assistant/embeddings.py).
+This sends **all indexed passage bodies** to that daemon at startup and
+the question at query time, even with lexical quote selection. The worker
+keeps the vectors in memory and fuses cosine and BM25 rankings. No model
+download or fallback is attempted. Readiness verifies the tag without
+embedding a query. Token metrics in API responses cover only quote selection.
+A lexical selector may still reject a semantic match with few shared words.
+Add `--nomic` to the [follow-up commands](../eval/application-v2/README.md#replay)
+to include the dense arms. This path has been tested with a simulated provider
+only. The published hybrid counts use the offline context vectors.

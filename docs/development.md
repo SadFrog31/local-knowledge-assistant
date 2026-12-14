@@ -134,3 +134,13 @@ For a model-free check without Docker, run
 in the activated environment. This also passed in a temporary production
 install using `uv sync --offline --locked --no-dev --no-editable --no-python-downloads`
 with a populated cache. See [API checks](api.md#checks) for the separate loopback test.
+
+## Local follow-up checks
+
+After activating the locked environment, run `bash verify.sh` and
+`python scripts/demo_quotes.py`. The [follow-up](../eval/application-v2/README.md)
+lists the commands for the public dataset. In the restricted development
+sandbox a temporary Python startup hook capped selector waits at 1 ms
+because thread completion notifications stalled. It was applied only
+during testing and measurement. Timing data from that run should not be
+compared with the HTTP load study.
