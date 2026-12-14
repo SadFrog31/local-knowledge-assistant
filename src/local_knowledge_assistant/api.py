@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 
-from . import ollama, service
+from . import embeddings, ollama, service
+from .hybrid import ContextIndex
 
 LOG = logging.getLogger("lka.requests")
 LOG.setLevel(logging.INFO)
@@ -68,7 +69,7 @@ class Admission:
         self.slots = asyncio.Semaphore(capacity)
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] not in ("/ask", "/ready"):
+        if scope["type"] != "http" or scope["path"] != "/ask":
             return await self.app(scope, receive, send)
         if self.slots.locked():
             rid = uuid4().hex
@@ -81,13 +82,19 @@ class Admission:
             return await self.app(scope, receive, send)
 
 
-def create_app(db, *, backend="lexical", capacity=4, timeout=120):
+def create_app(
+    db, *, backend="lexical", capacity=4, timeout=120, hybrid=False, guard=False
+):
     if (
-        backend not in ("lexical", "ollama")
+        hybrid not in (False, True, "nomic")
+        or backend not in ("lexical", "ollama")
         or not 1 <= capacity <= 64
         or not 0 < timeout <= 600
     ):
         raise ValueError("Invalid server configuration")
+    context = (
+        ContextIndex(db, service.words, dense=hybrid == "nomic") if hybrid else None
+    )
     app = FastAPI(title="Local Knowledge Assistant", version="1.0", redoc_url=None)
     app.add_middleware(Admission, capacity=capacity)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -101,6 +108,10 @@ def create_app(db, *, backend="lexical", capacity=4, timeout=120):
         try:
             async with asyncio.timeout(min(timeout, 5)):
                 await asyncio.to_thread(service.retrieve, db, "readiness", "AND")
+                if context:
+                    await asyncio.to_thread(context.check_snapshot, db)
+                    if context.dense:
+                        await asyncio.to_thread(embeddings.verify)
                 if backend == "ollama":
                     async with service.client() as http:
                         await service.check_model(http)
@@ -170,7 +181,7 @@ def create_app(db, *, backend="lexical", capacity=4, timeout=120):
                     ),
                 ):
                     paths, hits, evidence = await asyncio.to_thread(
-                        service.retrieve, db, query.question, query.operator
+                        service.retrieve, db, query.question, query.operator, context
                     )
                     yield "retrieved", {"count": len(paths), "request_id": rid}
                     choice = None
@@ -186,6 +197,12 @@ def create_app(db, *, backend="lexical", capacity=4, timeout=120):
                     elif evidence:
                         choice = service.lexical(query.question, evidence)
                     output = service.result(choice, hits, evidence, paths, trace)
+                    if (
+                        guard
+                        and output["answer"]
+                        and not service.sufficient(query.question, output["answer"])
+                    ):
+                        output.update(answer=None, citations=[], abstained=True)
                     output.update(request_id=rid, latency_ms=service.elapsed(start))
                     if query.stream and output["answer"]:
                         answer = output["answer"]
@@ -228,6 +245,8 @@ def create_app(db, *, backend="lexical", capacity=4, timeout=120):
 
 app = create_app(
     Path(os.getenv("LKA_DB", "indexes/lka.sqlite")),
+    hybrid={"0": False, "1": True, "nomic": "nomic"}[os.getenv("LKA_HYBRID", "0")],
+    guard=os.getenv("LKA_GUARD") == "1",
     backend=os.getenv("LKA_BACKEND", "lexical"),
     capacity=int(os.getenv("LKA_CAPACITY", "4")),
     timeout=float(os.getenv("LKA_TIMEOUT", "120")),

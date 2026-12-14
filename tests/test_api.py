@@ -177,6 +177,12 @@ def test_saturation_timeout_and_cancellation(db, monkeypatch):
             pending = asyncio.create_task(ask())
             await asyncio.wait_for(started.wait(), 1)
             assert (await ask()).status_code == 429
+
+            async def ready_model(http):
+                pass
+
+            monkeypatch.setattr(service, "check_model", ready_model)
+            assert (await client.get("/ready")).status_code == 200
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await pending
@@ -263,3 +269,53 @@ def test_model_evaluation_reports_observed_usage_only(tmp_path, monkeypatch):
     assert summary["prompt_tokens"] == 17 and summary["generated_tokens"] == 3
     assert summary["errors"] == 0
     assert "Return lamps" not in json.dumps(report)
+
+
+def test_guard_suppresses_weak_quote_before_streaming(db):
+    with local_client(api.create_app(db, guard=True)) as c:
+        payload = {"question": "lamps maker", "operator": "OR"}
+        reply = c.post("/ask", json=payload).json()
+        assert reply["abstained"] and not reply["citations"] and reply["retrieved"]
+        stream = c.post("/ask", json=dict(payload, stream=True)).text
+        assert "event: delta" not in stream
+        assert not c.post("/ask", json={"question": "return lamps"}).json()["abstained"]
+
+
+def test_context_bridge_and_stale_index(tmp_path):
+    root = tmp_path / "docs"
+    root.mkdir()
+    (root / "a.md").write_text("orchid greenhouse\n")
+    (root / "b.md").write_text("greenhouse glass\n")
+    (root / "c.md").write_text("pottery kiln\n")
+    db = tmp_path / "index"
+    index(root, db)
+    with local_client(api.create_app(db, hybrid=True)) as c:
+        reply = c.post("/ask", json={"question": "orchid"}).json()
+        assert reply["retrieved"] == ["a.md", "b.md"]
+        assert reply["citations"][0]["path"] == "a.md"
+        (root / "a.md").write_text("changed\n")
+        index(root, db)
+        assert c.get("/ready").status_code == 503
+        assert c.post("/ask", json={"question": "orchid"}).status_code == 503
+
+
+def test_nomic_fusion_is_explicit_and_fails_closed(db, monkeypatch):
+    from local_knowledge_assistant import embeddings
+
+    vector = (1.0,) + (0.0,) * 767
+    embed = Mock(side_effect=lambda texts, trace: [vector for _ in texts])
+    verify = Mock()
+    monkeypatch.setattr(embeddings, "embed", embed)
+    monkeypatch.setattr(embeddings, "verify", verify)
+    with local_client(api.create_app(db, hybrid="nomic")) as c:
+        assert c.get("/ready").status_code == 200
+        assert embed.call_count == 1
+        assert embed.call_args.args[0][0].startswith(embeddings.DOCUMENT)
+        reply = c.post("/ask", json={"question": "lighting"}).json()
+        assert reply["retrieved"] == ["guide.md"]
+        assert reply["abstained"]
+        assert embed.call_args.args[0] == [embeddings.QUERY + "lighting"]
+        verify.side_effect = ollama.Failure("model_unavailable")
+        assert c.get("/ready").status_code == 503
+        assert c.post("/ask", json={"question": "lamps"}).status_code == 503
+        assert embed.call_count == 2

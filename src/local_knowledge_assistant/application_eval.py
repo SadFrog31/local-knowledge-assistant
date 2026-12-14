@@ -96,6 +96,9 @@ def score(case, docs, reply):
         ref and any(words[i : i + len(ref)] == ref for i in range(len(words)))
         for ref in gold
     )
+    if valid and "bounds" in case:
+        low, high = case["bounds"]
+        spans = spans and low <= cites[0]["start"] <= cites[0]["end"] <= high
     usage = reply.get("usage", {})
     return {
         "id": case["id"],
@@ -137,7 +140,7 @@ def summarize(rows):
         "answerable": len(positive),
         "hits_at_3": sum(r["hit"] for r in positive),
         "exact_matches": sum(r["exact"] for r in positive),
-        "mean_token_f1": mean(r["f1"] for r in positive),
+        "mean_token_f1": mean(r["f1"] for r in positive) if positive else None,
         "false_abstentions": sum(r["abstained"] for r in positive),
         "impossible": len(negative),
         "correct_abstentions": sum(r["abstained"] for r in negative),
@@ -157,7 +160,9 @@ def summarize(rows):
     }
 
 
-async def evaluate(tmp, docs, cases, backend):
+async def evaluate(
+    tmp, docs, cases, backend, operator=None, *, hybrid=False, guard=False
+):
     corpus = tmp / "corpus"
     corpus.mkdir()
     for name, text in docs.items():
@@ -166,7 +171,7 @@ async def evaluate(tmp, docs, cases, backend):
     stats = index(corpus, db)
     if stats["changed"] != len(docs):
         raise ValueError("Incomplete corpus")
-    app = create_app(db, backend=backend)
+    app = create_app(db, backend=backend, hybrid=hybrid, guard=guard)
     rows = []
     async with httpx.AsyncClient(
         base_url=BASE, transport=httpx.ASGITransport(app=app)
@@ -175,9 +180,10 @@ async def evaluate(tmp, docs, cases, backend):
             raise RuntimeError("Backend unavailable. No evaluation performed.")
         for case in cases:
             start = perf_counter()
-            response = await client.post(
-                "/ask", json={"question": case["question"], "operator": "OR"}
-            )
+            payload = {"question": case["question"]}
+            if operator:
+                payload["operator"] = operator
+            response = await client.post("/ask", json=payload)
             ms = elapsed(start)
             rows.append(dict(score(case, docs, response.json()), ms=ms))
     report = {"summary": summarize(rows), "rows": rows}
@@ -198,11 +204,16 @@ def main():
     parser.add_argument("dataset", type=Path)
     parser.add_argument("split", choices=("dev", "held"))
     parser.add_argument("--backend", choices=("lexical", "ollama"), default="lexical")
+    parser.add_argument(
+        "--operator", choices=("AND", "OR"), help="Omit to test API defaults"
+    )
     args = parser.parse_args()
     docs, cases = dataset(args.dataset, args.split)
     with tempfile.TemporaryDirectory() as work:
         try:
-            report = asyncio.run(evaluate(Path(work), docs, cases, args.backend))
+            report = asyncio.run(
+                evaluate(Path(work), docs, cases, args.backend, args.operator)
+            )
         except RuntimeError as error:
             parser.error(str(error))
     print(
@@ -210,6 +221,7 @@ def main():
             dict(
                 dataset_sha256=DIGEST,
                 split=args.split,
+                operator=args.operator or "API default",
                 backend=args.backend,
                 transport="ASGI in-process",
                 **report,

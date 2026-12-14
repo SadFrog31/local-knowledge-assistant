@@ -38,8 +38,8 @@ source .venv/bin/activate
 mkdir -p data
 curl -fL https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json -o data/squad.json
 run=$(mktemp -d)
-python -m local_knowledge_assistant.application_eval data/squad.json dev > "$run/dev.json"
-python -m local_knowledge_assistant.application_eval data/squad.json held > "$run/held.json"
+python -m local_knowledge_assistant.application_eval data/squad.json dev --operator OR > "$run/dev.json"
+python -m local_knowledge_assistant.application_eval data/squad.json held --operator OR > "$run/held.json"
 python -m local_knowledge_assistant.load --in-process --requests 200 --concurrency 4 > "$run/load.json"
 ```
 
