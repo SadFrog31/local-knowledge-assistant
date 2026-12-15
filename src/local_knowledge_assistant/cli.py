@@ -26,7 +26,15 @@ def main():
     search = commands.add_parser("search")
     search.add_argument("query")
     search.add_argument("--operator", choices=("AND", "OR"), default="AND")
-    commands.add_parser("ask").add_argument("question")
+    asking = commands.add_parser("ask")
+    asking.add_argument("question")
+    asking.add_argument("--operator", choices=("AND", "OR"), default="AND")
+    asking.add_argument(
+        "--backend",
+        choices=("ollama", "lexical"),
+        default="ollama",
+        help="lexical selects a quote without a model",
+    )
     bench = commands.add_parser("evaluate")
     bench.add_argument("split", choices=("dev", "held"))
     bench.add_argument("--baseline-only", action="store_true")
@@ -49,7 +57,7 @@ def main():
                 result["skipped_paths"] = paths
         elif args.command == "ask":
             question = sys.stdin.read(513) if args.question == "-" else args.question
-            result = ask(args.db, question)
+            result = ask(args.db, question, args.operator, args.backend)
         else:
             result = retrieval_result(args.db, args.query, args.operator)
     except (OSError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:

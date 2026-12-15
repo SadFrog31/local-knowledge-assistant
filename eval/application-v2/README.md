@@ -74,3 +74,30 @@ Add `--operator OR` to the first command for the original broad search.
 The recorded default run used a sandbox polling workaround. Ignore timings.
 A separate follow-up with `--backend ollama` requires a trusted local model
 and remains unmeasured. Use new questions for any further tuning.
+
+## Development failure replay
+
+From the repository root, replay the lexical pipeline on the development
+split only. Each output row includes ranked ranges, lines visible to the
+selector and the selected citation. The output contains dataset text, so
+keep it local.
+
+```bash
+for op in AND OR; do
+  python -m local_knowledge_assistant.dev_failures data/squad.json --operator "$op" |
+    python -c 'import json,sys,collections; print(collections.Counter(json.loads(line)["failure"] for line in sys.stdin))'
+done
+```
+
+AND missed 16 labeled sections and answered 5 impossible questions.
+OR missed 1 section, declined 2 answerable questions, selected 3 unsupported
+quotes and answered 16 impossible questions. These categories report the
+first observed failure, with labels relative to the original paragraph.
+
+| Case ID prefix | Search | Observation and likely cause |
+|---|---|---|
+| 56e1a0dc | AND | No passage for the function-problem question. The source lacks “typically” and “restated”. |
+| 570d2556 | OR | The correct Victoria file ranked first, but the retrieved section covered politics. “Strongest” matched the wrong topic. |
+| 57094a79 | OR | The right section was visible. Misspellings of Premier League contributed to a best overlap of 3 out of 8 terms, below half. |
+| 56de1563 | OR | The selected line describes 1082 while the label expects 1185. The question leaves which attack unspecified. |
+| 5ad01f0f | AND | The quote ranks counties within a state. The question asks for a national ranking. Term overlap missed the scope difference. |

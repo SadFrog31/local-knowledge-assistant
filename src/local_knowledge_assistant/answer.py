@@ -67,10 +67,6 @@ def evidence_for(rows):
     return hits, evidence
 
 
-def select(db, question):
-    return evidence_for(candidates(db, question))
-
-
 def validate(choice, hits, evidence):
     if not isinstance(choice, dict) or set(choice) != {"source", "start", "end"}:
         raise ollama.Failure("invalid_response")
@@ -92,12 +88,25 @@ def validate(choice, hits, evidence):
     return answer, dict(citation, start=start, end=end)
 
 
-def ask(db, question):
+def ask(db, question, operator="AND", backend="ollama"):
     if not question.strip() or len(question.encode()) > 512:
         raise ValueError("Provide a question of 1–512 UTF-8 bytes")
-    hits, evidence = select(db, question)
+    if backend not in ("ollama", "lexical"):
+        raise ValueError("Invalid backend")
+    hits, evidence = evidence_for(candidates(db, question, operator))
     result = {"answer": "not found", "citations": [], "abstained": True, "model": None}
     if not evidence:
+        return result
+    if backend == "lexical":
+        # Same model-free selector as the API default; imported here because
+        # service imports this module.
+        from .service import lexical
+
+        choice = lexical(question, evidence)
+        validated = validate(choice, hits, evidence) if choice else None
+        if validated:
+            answer, citation = validated
+            result.update(answer=answer, citations=[citation], abstained=False)
         return result
     trace = {"model": ollama.MODEL, "provider_cost_usd": 0, "error": None}
     result["model"] = trace
@@ -109,8 +118,9 @@ def ask(db, question):
             answer, citation = validated
             result.update(answer=answer, citations=[citation], abstained=False)
     except ollama.Failure as exc:
+        # A provider or validation failure is not a deliberate abstention.
         trace["error"] = str(exc)
-        result["answer"] = None
+        result.update(answer=None, abstained=False)
     finally:
         trace["latency_ms"] = round((perf_counter() - before) * 1000, 2)
     return result

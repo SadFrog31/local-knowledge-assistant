@@ -1,5 +1,20 @@
 # Development environment
 
+## Current commands
+
+Run from the repository root after `uv sync --locked`. Sections after
+"Verified setup" are the milestone record and describe earlier states.
+
+| Task | Command |
+| --- | --- |
+| All offline checks | `bash verify.sh` |
+| Tests only | `.venv/bin/python -m pytest -q` (put `.venv/bin` on PATH for CLI tests) |
+| Lint and format | `.venv/bin/ruff check . && .venv/bin/ruff format --check .` |
+| Index and search | `uv run lka --db /tmp/x.sqlite index tests/fixtures`, then `uv run lka --db /tmp/x.sqlite search "cache invalidation"` |
+| Ask without a model | `uv run lka --db /tmp/x.sqlite ask --backend lexical "Discard expired entries"` |
+| API and container | [API guide](api.md#checks) |
+| Evaluations | [Evaluation index](../eval/README.md) |
+
 ## Current verification
 
 Use a full Git checkout for `bash verify.sh`. It extracts the source from
@@ -71,7 +86,7 @@ An initial standalone generation probe timed out after 90 seconds. With the mode
 - Questions accept up to 512 UTF-8 bytes. Use `ask -` with stdin for sensitive input to avoid shell history and process arguments.
 - Ask removes common English question words before FTS5 AND retrieval. Search retains its original behavior. Up to three results contribute consecutive complete lines within a shared 4,000-byte budget including a per-line allowance. Long lines or later evidence may be omitted.
 - The model selects one contiguous range or abstains. The application rejects invented source labels, malformed selections and ranges outside supplied lines. It reconstructs the excerpt and citation from indexed data. Treat excerpts as untrusted text. An irrelevant or malicious line may still be selected.
-- JSON includes answer, citations, abstained and model metadata. No evidence yields not found and null model. Provider or validation errors yield a null answer and exit 1. Metadata includes tag, elapsed milliseconds, token counts when available, provider charge and error code. The CLI writes no trace files. Protect output and the plaintext index.
+- JSON includes answer, citations, abstained and model metadata. No evidence yields not found and null model. Provider or validation errors yield a null answer with `abstained` false and exit 1. Metadata includes tag, elapsed milliseconds, token counts when available, provider charge and error code. The CLI writes no trace files. Protect output and the plaintext index.
 - The full offline suite passed 30 tests plus both Ruff checks using the commands above. Mocked cases cover malformed responses, timeout, unavailable models, abstention, injection and invalid citations. The live smoke test is separate.
 
 ## M3 evaluation
