@@ -99,7 +99,9 @@ def test_model_abstains(db, monkeypatch):
 def test_bad_citation(db, monkeypatch, change):
     fake(monkeypatch, GOOD | change)
     result = ask(db, QUESTION)
-    assert result["abstained"] and not result["citations"]
+    # Invalid model output is an error, not a deliberate abstention.
+    assert result["answer"] is None and not result["abstained"]
+    assert not result["citations"]
     assert result["model"]["error"] in {"invalid_citation", "invalid_response"}
 
 
@@ -137,7 +139,9 @@ def test_failure(db, monkeypatch, reply, error):
     monkeypatch.setattr(ollama.subprocess, "run", run)
     result = ask(db, QUESTION)
     assert result["model"]["error"] == error
-    assert result["answer"] is None and result["abstained"]
+    # A failure is reported as an error, not as a deliberate abstention.
+    assert result["answer"] is None and not result["abstained"]
+    assert not result["citations"]
     run.assert_called_once()
 
 

@@ -31,6 +31,20 @@ Indexing reports skipped entry counts by reason. Add `--show-skips` after
 Helper modules such as `token_utils.py` are searchable. Review inputs
 before indexing because filename filters cannot identify every secret.
 
+## Ask without a model
+
+`--backend lexical` uses the API's default selector. It quotes the line that
+shares the most question words (at least half) and never calls a model.
+Add `--operator OR` to match any term instead of all terms.
+
+```bash
+uv run lka ask --backend lexical "Discard expired entries"
+```
+
+This returns line 4 of `guide/cache.md`, as in the example below. The
+selector skips headings, so “How does cache invalidation work?” returns
+`not found`: only the heading shares those words.
+
 ## Ask with local Ollama
 
 With `qwen3.5:9b` installed locally, run this after indexing the fixtures.
@@ -53,7 +67,7 @@ Here’s the answer from one local run, with the metadata shortened for readabil
 }
 ```
 
-Selections can vary. Use `uv run lka ask -` to read a private question from standard input. If the provider fails or the citation falls outside the supplied lines, the CLI returns a null answer, an error code and exit status 1.
+Selections can vary. Use `uv run lka ask -` to read a private question from standard input. If the provider fails or the citation falls outside the supplied lines, the CLI returns a null answer, `abstained: false`, an error code and exit status 1. A failure is never reported as an abstention.
 
 ## Verify the results
 
