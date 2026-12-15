@@ -13,6 +13,7 @@ return `abstained: false` instead of counting as abstentions. The
 [evaluation index](../eval/README.md) separates current and frozen studies.
 
 Local `bash verify.sh` passed 110 tests and reproduced the frozen reports.
-[Earlier hosted CI](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/49115802348)
-covered a previous main revision. Recent changes have only run locally.
+[Hosted CI](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/49501553498)
+passed on d3a4fa5 (review/portfolio-improvements), including the network-isolated
+replay and the container loopback checks.
 Next: a preregistered study of OR plus a calibrated answerability check on fresh data.
