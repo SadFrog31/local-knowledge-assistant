@@ -30,7 +30,7 @@ The [recorded response](eval/application-v1/demo.sse) quotes [line 4](eval/lexic
 
 On the [earlier 60 questions](eval/application-v2/README.md#rechecking-the-original-headline), the default supported **8/30** and correctly declined **27/30**. With OR, word matching supported 20/30 and Qwen 3.5 9B supported 27/30. Qwen answered all 30 impossible questions.
 
-[Local HTTP load test](eval/application-v1-http/README.md) · [Synthetic retrieval comparison](eval/lexical-v2/report.json) · [How citations work](docs/media/overview.svg)
+[Development failure replay](eval/application-v2/README.md#development-failure-replay) · [Local HTTP load test](eval/application-v1-http/README.md) · [Synthetic retrieval comparison](eval/lexical-v2/report.json) · [How citations work](docs/media/overview.svg)
 
 ## Limits
 
