@@ -1,0 +1,115 @@
+{
+  "label": "synthetic vectors, loopback HTTP",
+  "data": "clustered Gaussian unit vectors, 200 centers; queries drawn the same way and not in the collection",
+  "dim": 768,
+  "queries": 100,
+  "k": 10,
+  "seed": 0,
+  "python": "3.12.3",
+  "cpu_count": 12,
+  "latency": "per query wall time; Qdrant includes JSON encoding and a new loopback TCP connection per request",
+  "runs": [
+    {
+      "n": 10000,
+      "generate_s": 3.6,
+      "qdrant_upload_s": 5.0,
+      "qdrant_index_wait_s": 2.0,
+      "qdrant_version": "1.15.4",
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10000,
+        "max_indexing_threads": 0,
+        "on_disk": false
+      },
+      "indexing_threshold_kb": 1000,
+      "segments": 5,
+      "exact_in_process": {
+        "p50_ms": 148.549,
+        "p95_ms": 162.601,
+        "mean_ms": 149.771,
+        "recall_at_10": 1.0
+      },
+      "qdrant_hnsw": {
+        "p50_ms": 2.718,
+        "p95_ms": 3.825,
+        "mean_ms": 2.866,
+        "recall_at_10": 1.0
+      },
+      "qdrant_exact": {
+        "p50_ms": 2.695,
+        "p95_ms": 2.876,
+        "mean_ms": 2.715,
+        "recall_at_10": 1.0
+      }
+    },
+    {
+      "n": 100000,
+      "generate_s": 33.0,
+      "qdrant_upload_s": 56.7,
+      "qdrant_index_wait_s": 1.0,
+      "qdrant_version": "1.15.4",
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10000,
+        "max_indexing_threads": 0,
+        "on_disk": false
+      },
+      "indexing_threshold_kb": 1000,
+      "segments": 6,
+      "exact_in_process": {
+        "p50_ms": 1492.303,
+        "p95_ms": 1569.152,
+        "mean_ms": 1503.093,
+        "recall_at_10": 1.0
+      },
+      "qdrant_hnsw": {
+        "p50_ms": 2.494,
+        "p95_ms": 7.459,
+        "mean_ms": 3.084,
+        "recall_at_10": 1.0
+      },
+      "qdrant_exact": {
+        "p50_ms": 10.755,
+        "p95_ms": 11.726,
+        "mean_ms": 10.936,
+        "recall_at_10": 1.0
+      }
+    },
+    {
+      "n": 500000,
+      "generate_s": 168.6,
+      "qdrant_upload_s": 291.3,
+      "qdrant_index_wait_s": 2.3,
+      "qdrant_version": "1.15.4",
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10000,
+        "max_indexing_threads": 0,
+        "on_disk": false
+      },
+      "indexing_threshold_kb": 1000,
+      "segments": 6,
+      "exact_in_process": {
+        "p50_ms": 7514.025,
+        "p95_ms": 7804.605,
+        "mean_ms": 7505.458,
+        "recall_at_10": 1.0
+      },
+      "qdrant_hnsw": {
+        "p50_ms": 2.398,
+        "p95_ms": 2.666,
+        "mean_ms": 2.401,
+        "recall_at_10": 0.999
+      },
+      "qdrant_exact": {
+        "p50_ms": 46.918,
+        "p95_ms": 49.807,
+        "mean_ms": 46.984,
+        "recall_at_10": 1.0
+      }
+    }
+  ]
+}

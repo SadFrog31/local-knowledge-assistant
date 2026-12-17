@@ -1,11 +1,12 @@
 """Small-corpus distributional retrieval using passage co-occurrence."""
 
 import math
+import os
 import sqlite3
 from collections import Counter, defaultdict
 from contextlib import closing
 
-from . import embeddings
+from . import embeddings, vectorstore
 from .retrieval import LIMIT
 
 
@@ -50,6 +51,18 @@ class ContextIndex:
                     [embeddings.DOCUMENT + self.rows[k]["body"] for k in batch], {}
                 )
                 self.matrix.extend(zip(batch, values, strict=True))
+            # Default: rank in process exactly as before. Qdrant is opt-in.
+            # An empty index has nothing to store; rank() then returns [].
+            self.store = None
+            if self.matrix and os.environ.get("LKA_VECTOR_STORE", "exact") != "exact":
+                items = [
+                    (pid, embeddings.passage_key(self.rows[pid]["body"]), vec)
+                    for pid, vec in self.matrix
+                ]
+                self.store = vectorstore.from_env(
+                    vectorstore.snapshot_collection(items)
+                )
+                self.store.ensure(items)
             return
         texts = {key: tokenize(r["body"]) for key, r in self.rows.items()}
         df = Counter(w for words in texts.values() for w in set(words))
@@ -63,6 +76,9 @@ class ContextIndex:
     def rank(self, question):
         if self.dense:
             embeddings.verify()
+            if self.store is not None:
+                (query,) = embeddings.embed([embeddings.QUERY + question], {})
+                return [pid for pid, _ in self.store.search(query, 10)]
             return [pid for pid, _ in embeddings.rank(self.matrix, question, {})]
         # Project the query into passage space and back into term space.
         # Related terms can retrieve a passage sharing no query tokens.

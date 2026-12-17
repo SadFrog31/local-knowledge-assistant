@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from statistics import mean
 
-from . import embeddings, ollama
+from . import embeddings, ollama, vectorstore
 from .answer import candidates
 from .index import index
 from .lexical import reciprocal_rank
@@ -36,7 +36,7 @@ def metrics(suite, rows):
     }
 
 
-def run(tmp, *, vector=False):
+def run(tmp, *, vector=False, store=None):
     for line in (ROOT / "freeze.sha256").read_text().splitlines():
         digest, name = line.split("  ")
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
@@ -72,12 +72,32 @@ def run(tmp, *, vector=False):
             traces.append({})
             hits = embeddings.rank(matrix, question, traces[-1])
             runs["vector"][key] = [paths[pid] for pid, _ in hits]
+        if store is not None:
+            # Same vectors and query embeddings, ranked by an external store.
+            with closing(sqlite3.connect(db)) as conn:
+                bodies = dict(conn.execute("SELECT id,body FROM passages"))
+            store.load(
+                (pid, embeddings.passage_key(bodies[pid]), vec) for pid, vec in matrix
+            )
+            runs["qdrant"] = {}
+            for key, (question, _) in suite.items():
+                traces.append({})
+                (query,) = embeddings.embed([embeddings.QUERY + question], traces[-1])
+                hits = store.search(query, 10)
+                runs["qdrant"][key] = [paths[pid] for pid, _ in hits]
         embeddings.verify()
         result["embedding"] = {
             "digest": embeddings.DIGEST,
             "calls": traces,
             "rankings": runs["vector"],
         }
+        if store is not None:
+            result["store"] = {
+                "kind": "qdrant",
+                "transport": "loopback HTTP",
+                "exact": store.exact,
+                "rankings": runs["qdrant"],
+            }
     result["metrics"] = {name: metrics(suite, rows) for name, rows in runs.items()}
     return result
 
@@ -88,10 +108,27 @@ def main():
     parser.add_argument(
         "--capture", action="store_true", help="emit only the lexical gate input"
     )
+    parser.add_argument(
+        "--store",
+        choices=["exact", "qdrant"],
+        default="exact",
+        help="with --embeddings: also rank with Qdrant (LKA_QDRANT_URL)",
+    )
+    parser.add_argument(
+        "--hnsw", action="store_true", help="Qdrant approximate search (default exact)"
+    )
     args = parser.parse_args()
+    if args.store != "exact" and not args.embeddings:
+        parser.error("--store qdrant requires --embeddings")
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            result = run(Path(tmp), vector=args.embeddings)
+            store = None
+            if args.store == "qdrant":
+                store = vectorstore.QdrantStore(
+                    collection="lka_benchmark",
+                    exact=not args.hnsw,
+                )
+            result = run(Path(tmp), vector=args.embeddings, store=store)
         except ollama.Failure as exc:
             parser.error(str(exc))
     print(json.dumps(result["capture"] if args.capture else result, indent=2))

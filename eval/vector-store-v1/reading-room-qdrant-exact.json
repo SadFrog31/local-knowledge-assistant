@@ -1,0 +1,964 @@
+{
+  "capture": {
+    "revision": "reading-room-v2",
+    "suite": {
+      "q01": [
+        "Where do visitors collect a locker key?",
+        "locker.md"
+      ],
+      "q02": [
+        "When do atlas requests close on Friday?",
+        "atlas.md"
+      ],
+      "q03": [
+        "Where should I return reading lamps?",
+        "lamp.md"
+      ],
+      "q04": [
+        "What does the scanner accept for payment?",
+        "scan.md"
+      ],
+      "q05": [
+        "What color tubes carry rolled maps?",
+        "map.md"
+      ],
+      "q06": [
+        "Which gloves are required for glass slides?",
+        "glove.md"
+      ],
+      "q07": [
+        "Which desk issues temporary badges?",
+        "desk.md"
+      ],
+      "q08": [
+        "How long may I keep borrowed magnifiers?",
+        "loan.md"
+      ],
+      "q09": [
+        "Do photographs of manuscripts require permission?",
+        "photo.md"
+      ],
+      "q10": [
+        "How do I reach level two by elevator?",
+        "lift.md"
+      ],
+      "q11": [
+        "Where are completed print requests collected?",
+        "print.md"
+      ],
+      "q12": [
+        "How do I reserve rare books remotely?",
+        "book.md"
+      ],
+      "q13": [
+        "How much is a lost locker key?",
+        null
+      ],
+      "q14": [
+        "Can I use the scanner on Sunday?",
+        null
+      ],
+      "q15": [
+        "Which desk accepts cash for fines?",
+        null
+      ],
+      "q16": [
+        "Who repairs the east lift?",
+        null
+      ],
+      "q17": [
+        "Are guide dogs admitted?",
+        null
+      ],
+      "q18": [
+        "Where is bicycle parking?",
+        null
+      ]
+    },
+    "catalog": [
+      "atlas.md",
+      "book.md",
+      "desk.md",
+      "glove.md",
+      "lamp.md",
+      "lift.md",
+      "loan.md",
+      "locker.md",
+      "map.md",
+      "photo.md",
+      "print.md",
+      "scan.md"
+    ],
+    "baseline": {
+      "revision": "AND",
+      "rankings": {
+        "q01": [
+          "locker.md"
+        ],
+        "q02": [
+          "atlas.md"
+        ],
+        "q03": [
+          "lamp.md"
+        ],
+        "q04": [],
+        "q05": [],
+        "q06": [
+          "glove.md"
+        ],
+        "q07": [
+          "desk.md"
+        ],
+        "q08": [],
+        "q09": [
+          "photo.md"
+        ],
+        "q10": [],
+        "q11": [],
+        "q12": [],
+        "q13": [],
+        "q14": [],
+        "q15": [],
+        "q16": [],
+        "q17": [],
+        "q18": []
+      }
+    },
+    "candidate": {
+      "revision": "OR",
+      "rankings": {
+        "q01": [
+          "locker.md"
+        ],
+        "q02": [
+          "atlas.md",
+          "print.md"
+        ],
+        "q03": [
+          "lamp.md"
+        ],
+        "q04": [
+          "scan.md"
+        ],
+        "q05": [
+          "map.md"
+        ],
+        "q06": [
+          "glove.md"
+        ],
+        "q07": [
+          "desk.md",
+          "print.md",
+          "lamp.md"
+        ],
+        "q08": [
+          "loan.md"
+        ],
+        "q09": [
+          "photo.md"
+        ],
+        "q10": [],
+        "q11": [
+          "print.md",
+          "atlas.md"
+        ],
+        "q12": [
+          "book.md"
+        ],
+        "q13": [
+          "locker.md"
+        ],
+        "q14": [
+          "scan.md"
+        ],
+        "q15": [
+          "scan.md",
+          "desk.md",
+          "print.md",
+          "lamp.md"
+        ],
+        "q16": [
+          "lift.md"
+        ],
+        "q17": [],
+        "q18": []
+      }
+    }
+  },
+  "embedding": {
+    "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "calls": [
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 182,
+        "eval_count": null,
+        "error": null,
+        "ms": 1904.118
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 49.142
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 49.416
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.579
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.657
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.47
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.756
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 12,
+        "eval_count": null,
+        "error": null,
+        "ms": 68.055
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 17,
+        "eval_count": null,
+        "error": null,
+        "ms": 53.44
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.862
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 15,
+        "eval_count": null,
+        "error": null,
+        "ms": 49.767
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.835
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.665
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 63.739
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 48.003
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.259
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 12,
+        "eval_count": null,
+        "error": null,
+        "ms": 52.165
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 11,
+        "eval_count": null,
+        "error": null,
+        "ms": 70.232
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 11,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.558
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.282
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 52.503
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 55.36
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.505
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.523
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.831
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 12,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.101
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 17,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.123
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 52.048
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 15,
+        "eval_count": null,
+        "error": null,
+        "ms": 66.441
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.515
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.638
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 56.293
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 14,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.005
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 13,
+        "eval_count": null,
+        "error": null,
+        "ms": 49.795
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 12,
+        "eval_count": null,
+        "error": null,
+        "ms": 49.395
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 11,
+        "eval_count": null,
+        "error": null,
+        "ms": 51.895
+      },
+      {
+        "model": "nomic-embed-text:latest",
+        "provider_usd": 0,
+        "prompt_eval_count": 11,
+        "eval_count": null,
+        "error": null,
+        "ms": 50.092
+      }
+    ],
+    "rankings": {
+      "q01": [
+        "locker.md",
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "scan.md",
+        "atlas.md",
+        "lift.md",
+        "map.md",
+        "book.md",
+        "glove.md"
+      ],
+      "q02": [
+        "atlas.md",
+        "lamp.md",
+        "print.md",
+        "desk.md",
+        "loan.md",
+        "book.md",
+        "scan.md",
+        "map.md",
+        "locker.md",
+        "glove.md"
+      ],
+      "q03": [
+        "lamp.md",
+        "loan.md",
+        "print.md",
+        "book.md",
+        "map.md",
+        "desk.md",
+        "locker.md",
+        "atlas.md",
+        "glove.md",
+        "scan.md"
+      ],
+      "q04": [
+        "scan.md",
+        "print.md",
+        "desk.md",
+        "photo.md",
+        "loan.md",
+        "locker.md",
+        "glove.md",
+        "map.md",
+        "book.md",
+        "lamp.md"
+      ],
+      "q05": [
+        "map.md",
+        "lamp.md",
+        "glove.md",
+        "print.md",
+        "scan.md",
+        "locker.md",
+        "loan.md",
+        "desk.md",
+        "atlas.md",
+        "photo.md"
+      ],
+      "q06": [
+        "glove.md",
+        "photo.md",
+        "loan.md",
+        "lamp.md",
+        "scan.md",
+        "print.md",
+        "locker.md",
+        "desk.md",
+        "map.md",
+        "atlas.md"
+      ],
+      "q07": [
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "scan.md",
+        "locker.md",
+        "atlas.md",
+        "loan.md",
+        "glove.md",
+        "photo.md",
+        "book.md"
+      ],
+      "q08": [
+        "loan.md",
+        "lamp.md",
+        "glove.md",
+        "scan.md",
+        "desk.md",
+        "photo.md",
+        "book.md",
+        "map.md",
+        "atlas.md",
+        "locker.md"
+      ],
+      "q09": [
+        "photo.md",
+        "scan.md",
+        "print.md",
+        "book.md",
+        "glove.md",
+        "desk.md",
+        "lamp.md",
+        "loan.md",
+        "atlas.md",
+        "locker.md"
+      ],
+      "q10": [
+        "lift.md",
+        "lamp.md",
+        "locker.md",
+        "desk.md",
+        "map.md",
+        "print.md",
+        "atlas.md",
+        "glove.md",
+        "scan.md",
+        "book.md"
+      ],
+      "q11": [
+        "print.md",
+        "photo.md",
+        "scan.md",
+        "book.md",
+        "atlas.md",
+        "locker.md",
+        "lamp.md",
+        "map.md",
+        "desk.md",
+        "loan.md"
+      ],
+      "q12": [
+        "book.md",
+        "lamp.md",
+        "print.md",
+        "scan.md",
+        "atlas.md",
+        "photo.md",
+        "loan.md",
+        "locker.md",
+        "desk.md",
+        "map.md"
+      ],
+      "q13": [
+        "locker.md",
+        "loan.md",
+        "lamp.md",
+        "scan.md",
+        "desk.md",
+        "atlas.md",
+        "lift.md",
+        "glove.md",
+        "print.md",
+        "map.md"
+      ],
+      "q14": [
+        "scan.md",
+        "atlas.md",
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "loan.md",
+        "photo.md",
+        "book.md",
+        "locker.md",
+        "glove.md"
+      ],
+      "q15": [
+        "desk.md",
+        "scan.md",
+        "print.md",
+        "lamp.md",
+        "locker.md",
+        "glove.md",
+        "photo.md",
+        "atlas.md",
+        "loan.md",
+        "book.md"
+      ],
+      "q16": [
+        "lift.md",
+        "desk.md",
+        "lamp.md",
+        "print.md",
+        "locker.md",
+        "atlas.md",
+        "loan.md",
+        "glove.md",
+        "scan.md",
+        "photo.md"
+      ],
+      "q17": [
+        "scan.md",
+        "desk.md",
+        "locker.md",
+        "atlas.md",
+        "photo.md",
+        "loan.md",
+        "lamp.md",
+        "glove.md",
+        "map.md",
+        "print.md"
+      ],
+      "q18": [
+        "locker.md",
+        "print.md",
+        "desk.md",
+        "lamp.md",
+        "atlas.md",
+        "lift.md",
+        "scan.md",
+        "book.md",
+        "map.md",
+        "photo.md"
+      ]
+    }
+  },
+  "store": {
+    "kind": "qdrant",
+    "transport": "loopback HTTP",
+    "exact": true,
+    "rankings": {
+      "q01": [
+        "locker.md",
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "scan.md",
+        "atlas.md",
+        "lift.md",
+        "map.md",
+        "book.md",
+        "glove.md"
+      ],
+      "q02": [
+        "atlas.md",
+        "lamp.md",
+        "print.md",
+        "desk.md",
+        "loan.md",
+        "book.md",
+        "scan.md",
+        "map.md",
+        "locker.md",
+        "glove.md"
+      ],
+      "q03": [
+        "lamp.md",
+        "loan.md",
+        "print.md",
+        "book.md",
+        "map.md",
+        "desk.md",
+        "locker.md",
+        "atlas.md",
+        "glove.md",
+        "scan.md"
+      ],
+      "q04": [
+        "scan.md",
+        "print.md",
+        "desk.md",
+        "photo.md",
+        "loan.md",
+        "locker.md",
+        "glove.md",
+        "map.md",
+        "book.md",
+        "lamp.md"
+      ],
+      "q05": [
+        "map.md",
+        "lamp.md",
+        "glove.md",
+        "print.md",
+        "scan.md",
+        "locker.md",
+        "loan.md",
+        "desk.md",
+        "atlas.md",
+        "photo.md"
+      ],
+      "q06": [
+        "glove.md",
+        "photo.md",
+        "loan.md",
+        "lamp.md",
+        "scan.md",
+        "print.md",
+        "locker.md",
+        "desk.md",
+        "map.md",
+        "atlas.md"
+      ],
+      "q07": [
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "scan.md",
+        "locker.md",
+        "atlas.md",
+        "loan.md",
+        "glove.md",
+        "photo.md",
+        "book.md"
+      ],
+      "q08": [
+        "loan.md",
+        "lamp.md",
+        "glove.md",
+        "scan.md",
+        "desk.md",
+        "photo.md",
+        "book.md",
+        "map.md",
+        "atlas.md",
+        "locker.md"
+      ],
+      "q09": [
+        "photo.md",
+        "scan.md",
+        "print.md",
+        "book.md",
+        "glove.md",
+        "desk.md",
+        "lamp.md",
+        "loan.md",
+        "atlas.md",
+        "locker.md"
+      ],
+      "q10": [
+        "lift.md",
+        "lamp.md",
+        "locker.md",
+        "desk.md",
+        "map.md",
+        "print.md",
+        "atlas.md",
+        "glove.md",
+        "scan.md",
+        "book.md"
+      ],
+      "q11": [
+        "print.md",
+        "photo.md",
+        "scan.md",
+        "book.md",
+        "atlas.md",
+        "locker.md",
+        "lamp.md",
+        "map.md",
+        "desk.md",
+        "loan.md"
+      ],
+      "q12": [
+        "book.md",
+        "lamp.md",
+        "print.md",
+        "scan.md",
+        "atlas.md",
+        "photo.md",
+        "loan.md",
+        "locker.md",
+        "desk.md",
+        "map.md"
+      ],
+      "q13": [
+        "locker.md",
+        "loan.md",
+        "lamp.md",
+        "scan.md",
+        "desk.md",
+        "atlas.md",
+        "lift.md",
+        "glove.md",
+        "print.md",
+        "map.md"
+      ],
+      "q14": [
+        "scan.md",
+        "atlas.md",
+        "desk.md",
+        "print.md",
+        "lamp.md",
+        "loan.md",
+        "photo.md",
+        "book.md",
+        "locker.md",
+        "glove.md"
+      ],
+      "q15": [
+        "desk.md",
+        "scan.md",
+        "print.md",
+        "lamp.md",
+        "locker.md",
+        "glove.md",
+        "photo.md",
+        "atlas.md",
+        "loan.md",
+        "book.md"
+      ],
+      "q16": [
+        "lift.md",
+        "desk.md",
+        "lamp.md",
+        "print.md",
+        "locker.md",
+        "atlas.md",
+        "loan.md",
+        "glove.md",
+        "scan.md",
+        "photo.md"
+      ],
+      "q17": [
+        "scan.md",
+        "desk.md",
+        "locker.md",
+        "atlas.md",
+        "photo.md",
+        "loan.md",
+        "lamp.md",
+        "glove.md",
+        "map.md",
+        "print.md"
+      ],
+      "q18": [
+        "locker.md",
+        "print.md",
+        "desk.md",
+        "lamp.md",
+        "atlas.md",
+        "lift.md",
+        "scan.md",
+        "book.md",
+        "map.md",
+        "photo.md"
+      ]
+    }
+  },
+  "metrics": {
+    "AND": {
+      "hits_at_3": 6,
+      "supported": 12,
+      "recall_at_3": 0.5,
+      "mrr_at_10": 0.5,
+      "unsupported_hits": 0,
+      "unsupported": 6
+    },
+    "OR": {
+      "hits_at_3": 11,
+      "supported": 12,
+      "recall_at_3": 0.9166666666666666,
+      "mrr_at_10": 0.9166666666666666,
+      "unsupported_hits": 4,
+      "unsupported": 6
+    },
+    "vector": {
+      "hits_at_3": 12,
+      "supported": 12,
+      "recall_at_3": 1,
+      "mrr_at_10": 1.0,
+      "unsupported_hits": 6,
+      "unsupported": 6
+    },
+    "qdrant": {
+      "hits_at_3": 12,
+      "supported": 12,
+      "recall_at_3": 1,
+      "mrr_at_10": 1.0,
+      "unsupported_hits": 6,
+      "unsupported": 6
+    }
+  }
+}

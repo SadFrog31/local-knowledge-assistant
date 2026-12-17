@@ -73,6 +73,11 @@ def embed(inputs, trace):
         trace["ms"] = round((perf_counter() - start) * 1000, 3)
 
 
+def passage_key(body):
+    """Stable key for a passage's vector: model digest plus document text."""
+    return hashlib.sha256((DIGEST + DOCUMENT + body).encode()).hexdigest()
+
+
 def prepare(db, cache, traces):
     verify()
     with closing(sqlite3.connect(db)) as conn:
