@@ -30,6 +30,8 @@ The [recorded response](eval/application-v1/demo.sse) quotes [line 4](eval/lexic
 
 On the [earlier 60 questions](eval/application-v2/README.md#rechecking-the-original-headline), the default supported **8/30** and correctly declined **27/30**. With OR, word matching supported 20/30 and Qwen 3.5 9B supported 27/30. Qwen answered all 30 impossible questions.
 
+**Optional Qdrant matches exact ranking.** Ranking the experimental embedding branch in a local Qdrant gave the same top 10 as the in-process scan on every [reading-room question](eval/vector-store-v1/README.md). With only 12 passages, this shows Qdrant gives the same ranking, not better quality. Dense ranking, in process or in Qdrant, still matches all 6 unsupported questions (AND matches none), so it costs abstention. In a [synthetic scale study](eval/vector-store-v1/README.md#synthetic-scale-study) (loopback HTTP, one run), HNSW search stayed near 2.5 ms per query from 10k to 500k vectors, with recall@10 of at least 0.999. The pure-Python exact scan took 7.5 s at 500k. The vectors are synthetic, not real embeddings.
+
 [Development failure replay](eval/application-v2/README.md#development-failure-replay) · [Local HTTP load test](eval/application-v1-http/README.md) · [Synthetic retrieval comparison](eval/lexical-v2/report.json) · [How citations work](docs/media/overview.svg) · [All evaluations](eval/README.md)
 
 ## Limits
@@ -45,4 +47,5 @@ The index stores plaintext. [Review your files and permissions](docs/security.md
 - **Traceable answers.** SQLite FTS5 ranks passages with BM25. A lexical rule or local Ollama selects line numbers, then Python checks the range and reads the quote from the index. [Follow one citation](docs/walkthrough.md).
 - **Skip unnecessary inference.** An empty search triggers abstention without calling a model.
 - **Validate before streaming.** The API reports retrieval and model progress first. Only checked source text can appear in the answer stream. [Request and error contract](docs/api.md#request-contract).
+- **Pluggable vector store, exact by default.** `LKA_VECTOR_STORE=qdrant` moves dense ranking into a pinned, loopback-only Qdrant container (Compose profile `vector`, capabilities dropped, telemetry off). The client uses the standard library, so there is no new Python dependency. [Configuration](docs/api.md).
 - **Explicit local transport.** Direct HTTP uses loopback. Set `LKA_OLLAMA_TRANSPORT=wsl` for Windows curl. [Setup and verification](docs/development.md).

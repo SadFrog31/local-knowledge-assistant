@@ -98,6 +98,16 @@ keeps the vectors in memory and fuses cosine and BM25 rankings. No model
 download or fallback is attempted. Readiness verifies the tag without
 embedding a query. Token metrics in API responses cover only quote selection.
 A lexical selector may still reject a semantic match with few shared words.
+
+With `LKA_HYBRID=nomic`, `LKA_VECTOR_STORE=qdrant` ranks the dense branch in
+a local Qdrant (`docker compose --profile vector up -d qdrant`, URL from
+`LKA_QDRANT_URL`, loopback `http://` only) instead of in memory. The default
+`exact` keeps the in-process scan. Qdrant receives vectors and passage IDs,
+not passage text. Each worker recreates the `lka_passages` collection at
+startup, so do not point several workers at one Qdrant. Readiness does not
+check Qdrant. A store error during `/ask` returns 502 with a `vector_store_*`
+code. If Qdrant is unreachable at startup, the server does not start.
+[Results](../eval/vector-store-v1/README.md).
 Add `--nomic` to the [follow-up commands](../eval/application-v2/README.md#replay)
 to include the dense arms. This path has been tested with a simulated provider
 only. The published hybrid counts use the offline context vectors.

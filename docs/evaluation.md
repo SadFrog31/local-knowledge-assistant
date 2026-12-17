@@ -58,3 +58,20 @@ The 35-point gain applies to these templates and this baseline. Only 20 held top
 Ubuntu WSL2, Intel Core i5-10400F, RTX 3060 (12,288 MiB, 10,963 MiB free at inspection), Windows Ollama 0.40.22, nomic-embed-text:latest F16, 768 dimensions. The freeze records exact model and source digests. The held snapshot update took 20.70 ms and used 90,112 bytes. Vector preparation added 2.23 s and 815,104 bytes for the SQLite cache. In-memory scan cost grows linearly with passage count.
 
 The first development document batch took 56.28 s, with 60.40 s total vector preparation. The first held batch took 373 ms after the development run. No forced unload or controlled cold-start repetition was performed. Provider charge was USD 0. Electricity and compute costs were not measured. Ollama reported prompt counts and no output token counts for embedding calls.
+
+## Follow-up: vector store (2026-12)
+
+The linear in-memory scan was later measured at scale, and the dense
+ranking was tried in Qdrant. See [vector-store-v1](../eval/vector-store-v1/README.md).
+
+- Reading-room suite, live `nomic-embed-text` embeddings: Qdrant rankings
+  match the exact in-process scan on all 18 questions (12/12 hits@3 and
+  MRR@10 1.00 for both). Both also match 6/6 unsupported questions. AND
+  matches 0/6 and OR 4/6. Moving to Qdrant does not change the
+  abstention trade-off above.
+- Synthetic scale study (synthetic vectors, loopback HTTP): p50 per query at
+  10k, 100k and 500k vectors was 149 ms, 1,492 ms and 7,514 ms for the
+  pure-Python exact scan. Qdrant HNSW took 2.7, 2.5 and 2.4 ms, with
+  recall@10 of 1.000, 1.000 and 0.999.
+- Not measured: recall on real embeddings at scale, or a vectorised
+  in-process scan. The frozen v1 results above are unchanged.

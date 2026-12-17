@@ -13,6 +13,8 @@ Run from the repository root after `uv sync --locked`. Sections after
 | Index and search | `uv run lka --db /tmp/x.sqlite index tests/fixtures`, then `uv run lka --db /tmp/x.sqlite search "cache invalidation"` |
 | Ask without a model | `uv run lka --db /tmp/x.sqlite ask --backend lexical "Discard expired entries"` |
 | API and container | [API guide](api.md#checks) |
+| Optional Qdrant | `docker compose --profile vector up -d qdrant`; real-store test: `LKA_QDRANT_TEST=1 .venv/bin/python -m pytest -q tests/test_vectorstore.py -k real` |
+| Vector store results | `LKA_OLLAMA_TRANSPORT=wsl python -m local_knowledge_assistant.benchmark --embeddings --store qdrant`; `python -m local_knowledge_assistant.scale --sizes 10000 100000 500000` ([details](../eval/vector-store-v1/README.md)) |
 | Evaluations | [Evaluation index](../eval/README.md) |
 
 ## Current verification
