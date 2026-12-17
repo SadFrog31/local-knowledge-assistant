@@ -13,13 +13,13 @@ return `abstained: false` instead of counting as abstentions. The
 [evaluation index](../eval/README.md) separates current and frozen studies.
 
 Local `bash verify.sh` passed 138 tests (1 skipped) and reproduced the frozen reports.
-[Hosted CI](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/49501553498)
-passed on d3a4fa5 (review/portfolio-improvements), including the network-isolated
-replay and the container loopback checks.
-Optional Qdrant vector store (branch qdrant-vector-store, uncommitted):
+[Hosted CI](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/50056965922)
+passed on b5cdffb (main), including the network-isolated replay and the
+container loopback checks.
+Optional Qdrant vector store, merged in PR #6:
 `LKA_VECTOR_STORE=exact|qdrant` for the dense branch, exact stays default;
 Compose profile `vector`. [vector-store-v1](../eval/vector-store-v1/README.md):
 Qdrant matches exact ranking on the reading-room suite. In the synthetic scale
 study, HNSW stays near 2.5 ms from 10k to 500k vectors (recall@10 ≥ 0.999).
-Next: owner review and commit, then a preregistered study of OR plus a
-calibrated answerability check on fresh data.
+Next (not started): a preregistered study of OR plus a calibrated
+answerability check on fresh data.
