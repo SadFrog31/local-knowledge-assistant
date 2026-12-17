@@ -74,25 +74,29 @@ class QdrantStore:
         self.timeout = timeout
         self.exact = exact
 
-    def _call(self, method, path, payload=None):
+    def _send(self, method, path, body):
+        """One HTTP request over a fresh loopback connection: (status, raw)."""
         conn = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
         try:
-            body = None if payload is None else json.dumps(payload).encode()
             headers = {"Content-Type": "application/json"} if body else {}
             conn.request(method, path, body, headers)
             response = conn.getresponse()
-            raw = response.read(MAX_RESPONSE + 1)
+            return response.status, response.read(MAX_RESPONSE + 1)
         except TimeoutError:
             raise Failure("vector_store_timeout") from None
         except (OSError, http.client.HTTPException):
             raise Failure("vector_store_unavailable") from None
         finally:
             conn.close()
+
+    def _call(self, method, path, payload=None):
+        body = None if payload is None else json.dumps(payload).encode()
+        status, raw = self._send(method, path, body)
         if len(raw) > MAX_RESPONSE:
             raise Failure("vector_store_invalid")
-        if response.status == 404:
+        if status == 404:
             return None
-        if response.status != 200:
+        if status != 200:
             raise Failure("vector_store_rejected")
         try:
             data = json.loads(raw)

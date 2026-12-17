@@ -2,6 +2,7 @@ import json
 import math
 import os
 import random
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,79 +28,88 @@ def random_items(n, dim=8, seed=1):
 
 
 class FakeQdrant:
-    """Minimal in-memory Qdrant REST emulation with exact cosine search."""
+    """Minimal in-memory Qdrant REST emulation with exact cosine search.
+
+    Tests route `QdrantStore._send` here directly, so they need no sockets:
+    CI runs verify.sh in a network namespace whose loopback is down.
+    """
+
+    url = "http://127.0.0.1:6333"
 
     def __init__(self):
         self.collections = {}
         self.calls = []
         self.override = None
         self.patches = []
-        fake = self
 
+    def send(self, method, path, raw):
+        status, body = self.handle(method, path, json.loads(raw) if raw else None)
+        return status, body if isinstance(body, bytes) else json.dumps(body).encode()
+
+    def handle(self, method, path, body):
+        self.calls.append((method, path, body))
+        if self.override:
+            return self.override
+        parts = path.split("?")[0].strip("/").split("/")
+        name = parts[1]
+        ok = {"status": "ok", "result": True}
+        if parts[2:] == [] and method == "DELETE":
+            self.collections.pop(name, None)
+            return (200, ok)
+        if parts[2:] == [] and method == "PUT":
+            self.collections[name] = {}
+            return (200, ok)
+        points = self.collections.get(name)
+        if points is None:
+            return (404, {"status": {"error": "not found"}})
+        if parts[2:] == [] and method == "PATCH":
+            self.patches.append(body)
+            return (200, ok)
+        if parts[2:] == [] and method == "GET":
+            info = {
+                "status": "green",
+                "indexed_vectors_count": len(points),
+                "config": {"hnsw_config": {"m": 16, "ef_construct": 100}},
+            }
+            return (200, {"status": "ok", "result": info})
+        if parts[2:] == ["points"] and method == "PUT":
+            for p in body["points"]:
+                points[p["id"]] = p
+            return (200, ok)
+        if parts[2:] == ["points", "count"]:
+            return (200, {"status": "ok", "result": {"count": len(points)}})
+        if parts[2:] == ["points", "query"]:
+            q = unit(body["query"])
+            scored = sorted(
+                (
+                    {
+                        "id": p["id"],
+                        "score": sum(a * b for a, b in zip(q, unit(p["vector"]))),
+                        "payload": p["payload"],
+                    }
+                    for p in points.values()
+                ),
+                key=lambda h: -h["score"],
+            )[: body["limit"]]
+            return (200, {"status": "ok", "result": {"points": scored}})
+        return (400, {"status": {"error": "unsupported"}})
+
+
+class HTTPFake:
+    """Serve a FakeQdrant over real loopback HTTP (transport test only)."""
+
+    def __init__(self, fake):
         class Handler(BaseHTTPRequestHandler):
-            def _reply(self, status, body):
-                payload = body if isinstance(body, bytes) else json.dumps(body).encode()
+            def _handle(self):
+                length = int(self.headers.get("Content-Length") or 0)
+                status, payload = fake.send(
+                    self.command, self.path, self.rfile.read(length) if length else b""
+                )
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
-
-            def _handle(self):
-                length = int(self.headers.get("Content-Length") or 0)
-                body = json.loads(self.rfile.read(length)) if length else None
-                fake.calls.append((self.command, self.path, body))
-                if fake.override:
-                    return self._reply(*fake.override)
-                parts = self.path.split("?")[0].strip("/").split("/")
-                name = parts[1]
-                ok = {"status": "ok", "result": True}
-                if parts[2:] == [] and self.command == "DELETE":
-                    fake.collections.pop(name, None)
-                    return self._reply(200, ok)
-                if parts[2:] == [] and self.command == "PUT":
-                    fake.collections[name] = {}
-                    return self._reply(200, ok)
-                points = fake.collections.get(name)
-                if points is None:
-                    return self._reply(404, {"status": {"error": "not found"}})
-                if parts[2:] == [] and self.command == "PATCH":
-                    fake.patches.append(body)
-                    return self._reply(200, ok)
-                if parts[2:] == [] and self.command == "GET":
-                    info = {
-                        "status": "green",
-                        "indexed_vectors_count": len(points),
-                        "config": {"hnsw_config": {"m": 16, "ef_construct": 100}},
-                    }
-                    return self._reply(200, {"status": "ok", "result": info})
-                if parts[2:] == ["points"] and self.command == "PUT":
-                    for p in body["points"]:
-                        points[p["id"]] = p
-                    return self._reply(200, ok)
-                if parts[2:] == ["points", "count"]:
-                    return self._reply(
-                        200, {"status": "ok", "result": {"count": len(points)}}
-                    )
-                if parts[2:] == ["points", "query"]:
-                    q = unit(body["query"])
-                    scored = sorted(
-                        (
-                            {
-                                "id": p["id"],
-                                "score": sum(
-                                    a * b for a, b in zip(q, unit(p["vector"]))
-                                ),
-                                "payload": p["payload"],
-                            }
-                            for p in points.values()
-                        ),
-                        key=lambda h: -h["score"],
-                    )[: body["limit"]]
-                    return self._reply(
-                        200, {"status": "ok", "result": {"points": scored}}
-                    )
-                return self._reply(400, {"status": {"error": "unsupported"}})
 
             do_GET = do_PUT = do_POST = do_DELETE = do_PATCH = _handle
 
@@ -116,10 +126,44 @@ class FakeQdrant:
 
 
 @pytest.fixture
-def qdrant():
+def qdrant(monkeypatch):
     fake = FakeQdrant()
-    yield fake
-    fake.close()
+    monkeypatch.setattr(
+        vectorstore.QdrantStore,
+        "_send",
+        lambda store, method, path, body: fake.send(method, path, body),
+    )
+    return fake
+
+
+def loopback_works():
+    try:
+        with socket.create_server(("127.0.0.1", 0)) as srv:
+            socket.create_connection(srv.getsockname(), timeout=1).close()
+        return True
+    except OSError:
+        return False
+
+
+@pytest.mark.skipif(not loopback_works(), reason="loopback interface is down")
+def test_http_transport_round_trip():
+    # The only test using real sockets: _send over loopback HTTP.
+    fake = FakeQdrant()
+    server = HTTPFake(fake)
+    try:
+        items = random_items(40)
+        store = vectorstore.QdrantStore(server.url)
+        store.load(items)
+        assert store.count() == 40
+        exact = vectorstore.ExactStore()
+        exact.load(items)
+        q = items[2][2]
+        assert [p for p, _ in store.search(q)] == [p for p, _ in exact.search(q)]
+        fake.override = (500, {"status": {"error": "boom"}})
+        with pytest.raises(Failure, match="vector_store_rejected"):
+            store.count()
+    finally:
+        server.close()
 
 
 def test_exact_store_matches_embeddings_rank(monkeypatch):
