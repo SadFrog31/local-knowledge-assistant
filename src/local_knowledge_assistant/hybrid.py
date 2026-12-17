@@ -52,13 +52,17 @@ class ContextIndex:
                 )
                 self.matrix.extend(zip(batch, values, strict=True))
             # Default: rank in process exactly as before. Qdrant is opt-in.
+            # An empty index has nothing to store; rank() then returns [].
             self.store = None
-            if os.environ.get("LKA_VECTOR_STORE", "exact") != "exact":
-                self.store = vectorstore.from_env()
-                self.store.load(
+            if self.matrix and os.environ.get("LKA_VECTOR_STORE", "exact") != "exact":
+                items = [
                     (pid, embeddings.passage_key(self.rows[pid]["body"]), vec)
                     for pid, vec in self.matrix
+                ]
+                self.store = vectorstore.from_env(
+                    vectorstore.snapshot_collection(items)
                 )
+                self.store.ensure(items)
             return
         texts = {key: tokenize(r["body"]) for key, r in self.rows.items()}
         df = Counter(w for words in texts.values() for w in set(words))

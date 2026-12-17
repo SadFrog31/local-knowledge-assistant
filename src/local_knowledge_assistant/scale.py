@@ -69,13 +69,23 @@ def recall(approx, exact, k):
     )
 
 
-def wait_indexed(store, n, timeout, poll=1.0):
+def wait_indexed(store, n, timeout, poll=1.0, *, settle=3, min_wait=10.0):
+    """Wait until every vector is indexed, or until indexing stops progressing.
+
+    A trailing segment below the indexing threshold can stay unindexed, so
+    `indexed_vectors_count` may never reach n. Return once the collection is
+    green and the count has not changed for `settle` polls (after at least
+    `min_wait` seconds, so the optimizer has had time to start).
+    """
     start = perf_counter()
+    last, same = None, 0
     while True:
         info = store.info() or {}
-        if (
-            info.get("status") == "green"
-            and (info.get("indexed_vectors_count") or 0) >= n
+        indexed = info.get("indexed_vectors_count") or 0
+        same = same + 1 if indexed == last else 0
+        last = indexed
+        if info.get("status") == "green" and (
+            indexed >= n or (same >= settle and perf_counter() - start >= min_wait)
         ):
             return info
         if perf_counter() - start > timeout:
@@ -124,25 +134,29 @@ def study(
     exact.matrix = []
 
     hnsw = vectorstore.QdrantStore(url, collection=collection, timeout=120)
-    start = perf_counter()
-    hnsw.load(items)
-    upload_s = perf_counter() - start
-    del items, vectors
-    # Qdrant's default threshold (10000 KB per segment) leaves small
-    # collections unindexed (full scan). Lower it so every size gets HNSW.
-    start = perf_counter()
-    hnsw._call(
-        "PATCH",
-        hnsw._base(),
-        {"optimizers_config": {"indexing_threshold": indexing_threshold_kb}},
-    )
-    info = wait_indexed(hnsw, n, index_timeout, poll)
-    index_s = perf_counter() - start
-    approx, hnsw_lat = timed(lambda q: hnsw.search(q, k), qs, warmup)
-    full = vectorstore.QdrantStore(url, collection=collection, timeout=120, exact=True)
-    scanned, full_lat = timed(lambda q: full.search(q, k), qs, warmup)
-    version = qdrant_version(hnsw)
-    hnsw._call("DELETE", hnsw._base())
+    try:
+        start = perf_counter()
+        hnsw.load(items)
+        upload_s = perf_counter() - start
+        del items, vectors
+        # Qdrant's default threshold (10000 KB per segment) leaves small
+        # collections unindexed (full scan). Lower it so every size gets HNSW.
+        start = perf_counter()
+        hnsw._call(
+            "PATCH",
+            hnsw._base(),
+            {"optimizers_config": {"indexing_threshold": indexing_threshold_kb}},
+        )
+        info = wait_indexed(hnsw, n, index_timeout, poll, min_wait=min(10.0, poll * 10))
+        index_s = perf_counter() - start
+        approx, hnsw_lat = timed(lambda q: hnsw.search(q, k), qs, warmup)
+        full = vectorstore.QdrantStore(
+            url, collection=collection, timeout=120, exact=True
+        )
+        scanned, full_lat = timed(lambda q: full.search(q, k), qs, warmup)
+        version = qdrant_version(hnsw)
+    finally:
+        hnsw._call("DELETE", hnsw._base())
     return {
         "n": n,
         "generate_s": round(generate_s, 1),
@@ -152,6 +166,7 @@ def study(
         "hnsw_config": (info.get("config") or {}).get("hnsw_config"),
         "indexing_threshold_kb": indexing_threshold_kb,
         "segments": info.get("segments_count"),
+        "indexed_vectors": info.get("indexed_vectors_count"),
         "exact_in_process": {**exact_lat, "recall_at_10": 1.0},
         "qdrant_hnsw": {**hnsw_lat, "recall_at_10": recall(approx, truth, k)},
         "qdrant_exact": {**full_lat, "recall_at_10": recall(scanned, truth, k)},

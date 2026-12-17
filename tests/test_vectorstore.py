@@ -332,6 +332,7 @@ def test_scale_study_small(qdrant):
     assert run["qdrant_hnsw"]["recall_at_10"] == 1.0
     assert run["qdrant_exact"]["recall_at_10"] == 1.0
     assert run["hnsw_config"] == {"m": 16, "ef_construct": 100}
+    assert run["indexed_vectors"] == 300
     assert "lka_scale" not in qdrant.collections  # cleaned up
     assert qdrant.patches == [{"optimizers_config": {"indexing_threshold": 1000}}]
 
@@ -342,6 +343,82 @@ def test_scale_recall():
     exact = [[(i, 0.0) for i in range(10)]]
     approx = [[(i, 0.0) for i in range(3, 13)]]
     assert scale.recall(approx, exact, 10) == 0.7
+
+
+def test_empty_index_starts_without_store(tmp_path, monkeypatch, qdrant):
+    # Regression: an empty index must not stop startup with vector_store_empty.
+    (tmp_path / "docs").mkdir()
+    db = tmp_path / "index.sqlite"
+    index(tmp_path / "docs", db)
+    monkeypatch.setattr(embeddings, "verify", lambda: None)
+    monkeypatch.setattr(embeddings, "embed", fake_embed)
+    monkeypatch.setenv("LKA_VECTOR_STORE", "qdrant")
+    ctx = hybrid.ContextIndex(db, str.split, dense=True)
+    assert ctx.store is None
+    assert ctx.rank("anything") == []
+    assert qdrant.calls == []
+
+
+def test_writes_to_missing_collection_fail(qdrant):
+    # Regression: a 404 on PUT/POST used to be treated as success.
+    store = vectorstore.QdrantStore(qdrant.url, collection="gone")
+    with pytest.raises(Failure, match="vector_store_missing"):
+        store.load(random_items(3), recreate=False)
+    with pytest.raises(Failure, match="vector_store_missing"):
+        store.search(unit([1.0] * 8))
+    assert store.info() is None  # reads still treat 404 as "absent"
+
+
+def test_context_index_reuses_snapshot_collection(tmp_path, monkeypatch, qdrant):
+    # Regression: a second process must not delete the live collection.
+    db = tmp_path / "index.sqlite"
+    index(Path("tests/fixtures"), db)
+    monkeypatch.setattr(embeddings, "verify", lambda: None)
+    monkeypatch.setattr(embeddings, "embed", fake_embed)
+    monkeypatch.setenv("LKA_VECTOR_STORE", "qdrant")
+    first = hybrid.ContextIndex(db, str.split, dense=True)
+    writes = len([c for c in qdrant.calls if c[0] == "PUT"])
+    second = hybrid.ContextIndex(db, str.split, dense=True)
+    assert second.store.collection == first.store.collection
+    assert first.store.collection.startswith("lka_")
+    assert not [c for c in qdrant.calls if c[0] == "DELETE"]
+    assert len([c for c in qdrant.calls if c[0] == "PUT"]) == writes  # reused
+    assert first.rank("cache invalidation") == second.rank("cache invalidation")
+
+
+def test_snapshot_collection_changes_with_content():
+    items = random_items(5)
+    other = [(pid, key + "x", vec) for pid, key, vec in items]
+    assert vectorstore.snapshot_collection(items) == vectorstore.snapshot_collection(
+        list(reversed(items))
+    )
+    assert vectorstore.snapshot_collection(items) != vectorstore.snapshot_collection(
+        other
+    )
+
+
+def test_wait_indexed_returns_when_indexing_stalls():
+    # Regression: a trailing unindexed segment kept the loop polling until timeout.
+    from local_knowledge_assistant import scale
+
+    class Stalled:
+        def info(self):
+            return {"status": "green", "indexed_vectors_count": 990}
+
+    info = scale.wait_indexed(Stalled(), 1000, timeout=5, poll=0, min_wait=0)
+    assert info["indexed_vectors_count"] == 990
+
+
+def test_scale_study_cleans_up_on_failure(qdrant, monkeypatch):
+    from local_knowledge_assistant import scale
+
+    def boom(*args, **kwargs):
+        raise TimeoutError("not ready")
+
+    monkeypatch.setattr(scale, "wait_indexed", boom)
+    with pytest.raises(TimeoutError):
+        scale.study(50, dim=8, queries=3, url=qdrant.url, warmup=1, poll=0)
+    assert "lka_scale" not in qdrant.collections
 
 
 @pytest.mark.skipif(

@@ -12,7 +12,7 @@ answer without a model like the API. Model or validation failures now
 return `abstained: false` instead of counting as abstentions. The
 [evaluation index](../eval/README.md) separates current and frozen studies.
 
-Local `bash verify.sh` passed 132 tests (1 skipped) and reproduced the frozen reports.
+Local `bash verify.sh` passed 138 tests (1 skipped) and reproduced the frozen reports.
 [Hosted CI](https://github.com/SadFrog31/local-knowledge-assistant/actions/runs/49501553498)
 passed on d3a4fa5 (review/portfolio-improvements), including the network-isolated
 replay and the container loopback checks.

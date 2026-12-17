@@ -103,9 +103,11 @@ With `LKA_HYBRID=nomic`, `LKA_VECTOR_STORE=qdrant` ranks the dense branch in
 a local Qdrant (`docker compose --profile vector up -d qdrant`, URL from
 `LKA_QDRANT_URL`, loopback `http://` only) instead of in memory. The default
 `exact` keeps the in-process scan. Qdrant receives vectors and passage IDs,
-not passage text. Each worker recreates the `lka_passages` collection at
-startup, so do not point several workers at one Qdrant. Readiness does not
-check Qdrant. A store error during `/ask` returns 502 with a `vector_store_*`
+not passage text. Each index snapshot gets its own collection (`lka_` plus
+a hash of its passages and model). A worker reuses a complete collection
+and never deletes one, so several workers can share a Qdrant. Collections
+from old snapshots stay until you delete them. An empty index skips Qdrant.
+Readiness does not check Qdrant. A store error during `/ask` returns 502 with a `vector_store_*`
 code. If Qdrant is unreachable at startup, the server does not start.
 [Results](../eval/vector-store-v1/README.md).
 Add `--nomic` to the [follow-up commands](../eval/application-v2/README.md#replay)

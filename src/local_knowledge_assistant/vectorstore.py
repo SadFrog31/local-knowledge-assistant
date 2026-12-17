@@ -8,10 +8,12 @@
   LKA_QDRANT_URL    default http://127.0.0.1:6333
 
 Points are keyed by a UUID derived from the passage id and key, so loading the same
-corpus twice is idempotent. Only fixed error codes leave this module, as
+corpus twice is idempotent. The app names each collection after its point set
+(`snapshot_collection`) and never deletes it. Only fixed error codes leave this module, as
 `ollama.Failure`; passages and queries are never logged.
 """
 
+import hashlib
 import http.client
 import json
 import math
@@ -95,7 +97,10 @@ class QdrantStore:
         if len(raw) > MAX_RESPONSE:
             raise Failure("vector_store_invalid")
         if status == 404:
-            return None
+            # A missing collection is an answer for GET/DELETE, an error otherwise.
+            if method in ("GET", "DELETE"):
+                return None
+            raise Failure("vector_store_missing")
         if status != 200:
             raise Failure("vector_store_rejected")
         try:
@@ -141,6 +146,31 @@ class QdrantStore:
             ]
             self._call("PUT", self._base() + "/points?wait=true", {"points": points})
 
+    def ensure(self, items, *, batch=256):
+        """Load items unless the collection already holds all of them.
+
+        Never deletes, so other processes using the same collection keep
+        working. Returns True if points were written.
+        """
+        items = list(items)
+        if not items:
+            raise Failure("vector_store_empty")
+        if self.info() is None:
+            try:
+                self._call(
+                    "PUT",
+                    self._base(),
+                    {"vectors": {"size": len(items[0][2]), "distance": "Cosine"}},
+                )
+            except Failure as exc:
+                # Another process may have created it first.
+                if str(exc) != "vector_store_rejected" or self.info() is None:
+                    raise
+        elif self.count() == len(items):
+            return False
+        self.load(items, batch=batch, recreate=False)
+        return True
+
     def count(self):
         result = self._call("POST", self._base() + "/points/count", {"exact": True})
         if not isinstance(result, dict) or type(result.get("count")) is not int:
@@ -174,10 +204,22 @@ class QdrantStore:
         return hits
 
 
-def from_env():
+def snapshot_collection(items):
+    """Collection name derived from the exact point set (ids, model, texts).
+
+    Different index snapshots never share a collection, and the same
+    snapshot is reused instead of rebuilt.
+    """
+    digest = hashlib.sha256()
+    for name in sorted(point_id(pid, key) for pid, key, _ in items):
+        digest.update(name.encode())
+    return "lka_" + digest.hexdigest()[:16]
+
+
+def from_env(collection=None):
     kind = os.environ.get("LKA_VECTOR_STORE", "exact").strip() or "exact"
     if kind == "exact":
         return ExactStore()
     if kind == "qdrant":
-        return QdrantStore()
+        return QdrantStore(collection=collection or "lka_passages")
     raise Failure("vector_store_config")

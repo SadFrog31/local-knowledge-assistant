@@ -96,6 +96,8 @@ Limitations:
 - Clustered synthetic vectors are an easy case for HNSW. Recall on real
   embeddings may be lower and was not measured at this scale.
 - `qdrant_index_wait_s` in the JSON is the wait after upload, not the HNSW
-  build time. At 100k and 500k, indexing overlaps the upload.
+  build time. At 100k and 500k, indexing overlaps the upload. The recorded
+  runs waited until every vector was indexed. `scale.py` now also stops
+  waiting once indexing stops progressing, and reports `indexed_vectors`.
 - A single run with no repeats. These timings are not comparable with the
   HTTP load study.
