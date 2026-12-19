@@ -17,8 +17,9 @@ shows Qdrant matching exact ranking.
 the cited file lines, with unanswerable questions abstaining. Mutations were
 checked only in scratch copies.
 
-Not run for this change: hosted CI, live Ollama, SQuAD evaluation, Qdrant,
-container build.
+Hosted CI passed on the merged PR. Not run for this change: live Ollama
+(`scripts/check_live.sh`), SQuAD evaluation, Qdrant, local container build,
+`uv audit`.
 
 Next (not started): a preregistered study of OR plus a calibrated answerability
 check on fresh data.
