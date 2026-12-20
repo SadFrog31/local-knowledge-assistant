@@ -17,7 +17,12 @@ shows Qdrant matching exact ranking.
 the cited file lines, with unanswerable questions abstaining. Mutations were
 checked only in scratch copies.
 
-Hosted CI passed on the merged PR. Not run for this change: live Ollama
+Known limit: `evidence_for` shows the selector at most 4000 bytes of lines (each
+counted as its length plus 12) from the top three hits, as a prefix of each hit.
+Lines past that cannot be cited, so answers beyond the cap may be missed. Tests
+pin this; the cap is unchanged.
+
+Not run for this change: live Ollama
 (`scripts/check_live.sh`), SQuAD evaluation, Qdrant, local container build,
 `uv audit`.
 
